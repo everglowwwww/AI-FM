@@ -3,26 +3,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect, useRef, useCallback, useEffectEvent, type PointerEvent } from 'react';
+import { RECORDS } from '../../src/data/records';
+import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
 type StoryLang = 'en' | 'zh';
-type ActiveMode = 'idle' | 'peek' | 'full';
-type StackTheme = 'light' | 'dark';
 
 interface Album {
+  cover: string;
+  store: string;
   bg: string;
   tc: string;
-  ac: string;
-  brand: string;
   hl: string;
   artist: string;
   year: string;
   genre: string;
-  coverQuery: string;
-  desc: string;
-  pills: string[];
-  cta: string;
   story: Record<StoryLang, string[]>;
 }
 
@@ -36,16 +31,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#0d0d1a",
     tc: "#fff",
-    ac: "#2fffb4",
-    brand: "NUJABES",
-    hl: "Modal Soul",
-    artist: "Nujabes",
-    year: "2005",
+    ...RECORDS["Modal Soul"],
     genre: "JAZZ HIP-HOP",
-    coverQuery: "Nujabes Modal Soul",
-    desc: "Melancholic jazz samples over boom-bap drums, shaped into one of underground hip-hop's most intimate records.",
-    pills: ["9 TRACKS", "2005", "ESSENTIAL"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/modal-soul/1078914477?uo=4&app=itunes",
     story: {
       en: [
         "Modal Soul feels like a private room built from piano dust, brushed drums, and late-night record-store memory. Nujabes shaped the album around intimacy: the beats stay warm, the voices stay conversational, and the jazz samples never become decoration.",
@@ -62,16 +50,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a0d2e",
     tc: "#fff",
-    ac: "#b46aff",
-    brand: "NUJABES",
-    hl: "Metaphorical Music",
-    artist: "Nujabes",
-    year: "2003",
+    ...RECORDS["Metaphorical Music"],
     genre: "INSTRUMENTAL",
-    coverQuery: "Nujabes Metaphorical Music",
-    desc: "The debut that built the foundation of lo-fi hip hop with dense jazz samples and meditative grooves.",
-    pills: ["16 TRACKS", "2003", "DEBUT"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/metaphorical-music/1078898175?uo=4&app=itunes",
     story: {
       en: [
         "Metaphorical Music announced Nujabes as a producer with an author's sense of pacing. The album moves like a mixtape with a pulse, but every transition feels considered.",
@@ -88,16 +69,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#0d1a2e",
     tc: "#fff",
-    ac: "#4a9fff",
-    brand: "NUJABES x SHING02",
-    hl: "Luv(sic) Hexalogy",
-    artist: "Nujabes ft. Shing02",
-    year: "2003-2010",
+    ...RECORDS["Luv(sic) Hexalogy"],
     genre: "COLLAB SERIES",
-    coverQuery: "Nujabes Luv sic Hexalogy",
-    desc: "Six chapters released across years, turning one collaboration into a long-form letter.",
-    pills: ["6 PARTS", "7 YEARS", "POSTHUMOUS"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/luv-sic-hexalogy/1361503700?uo=4&app=itunes",
     story: {
       en: [
         "The Luv(sic) series works because it grows up in public. Early chapters feel young and immediate, while later pieces carry distance, grief, and a quieter kind of wisdom.",
@@ -114,16 +88,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a0d0d",
     tc: "#fff",
-    ac: "#ff6a6a",
-    brand: "HYDEOUT",
-    hl: "Samurai Champloo OST",
-    artist: "Nujabes, Fat Jon",
-    year: "2004",
+    ...RECORDS["Samurai Champloo OST"],
     genre: "SOUNDTRACK",
-    coverQuery: "Samurai Champloo Music Record Departure",
-    desc: "Feudal Japan meets boom-bap in the soundtrack that pushed jazz hip-hop to a global audience.",
-    pills: ["22 TRACKS", "2004", "ANIME OST"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/samurai-champloo-music-record-departure/1721842998?uo=4&app=itunes",
     story: {
       en: [
         "Samurai Champloo turned an anime soundtrack into a cultural bridge. Sword fights, Edo imagery, and beat culture were placed in the same frame without feeling forced.",
@@ -140,16 +107,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#f5f0e8",
     tc: "#1a1a0d",
-    ac: "#8b6914",
-    brand: "J DILLA",
-    hl: "Donuts",
-    artist: "J Dilla",
-    year: "2006",
+    ...RECORDS["Donuts"],
     genre: "INSTRUMENTAL",
-    coverQuery: "J Dilla Donuts",
-    desc: "A deeply personal beat album that changed how producers think about fragments, swing, and memory.",
-    pills: ["31 TRACKS", "2006", "LEGENDARY"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/donuts/108233171?uo=4&app=itunes",
     story: {
       en: [
         "Donuts is often discussed through the circumstances of its creation, but the music itself is what keeps it alive. The fragments are short, sharp, and emotionally overloaded.",
@@ -166,16 +126,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#0d1a0d",
     tc: "#fff",
-    ac: "#4aff8a",
-    brand: "TRIBE",
-    hl: "Midnight Marauders",
-    artist: "A Tribe Called Quest",
-    year: "1993",
+    ...RECORDS["Midnight Marauders"],
     genre: "JAZZ RAP",
-    coverQuery: "A Tribe Called Quest Midnight Marauders",
-    desc: "A benchmark for jazz rap: relaxed, precise, and endlessly replayable.",
-    pills: ["14 TRACKS", "1993", "CLASSIC"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/midnight-marauders/265670545?uo=4&app=itunes",
     story: {
       en: [
         "Midnight Marauders sounds relaxed because it is precise. The basslines glide, the drums sit deep, and the voices move with the confidence of a group that knows its pocket.",
@@ -192,16 +145,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a1a0d",
     tc: "#fff",
-    ac: "#ffee4a",
-    brand: "MF DOOM",
-    hl: "Madvillainy",
-    artist: "Madvillain",
-    year: "2004",
+    ...RECORDS["Madvillainy"],
     genre: "UNDERGROUND",
-    coverQuery: "Madvillainy",
-    desc: "Madlib's abstract production meets DOOM's labyrinthine rhymes in a cult underground classic.",
-    pills: ["22 TRACKS", "2004", "CULT"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/madvillainy/887699504?uo=4&app=itunes",
     story: {
       en: [
         "Madvillainy feels like pirate radio from a strange city. Madlib's production is rough-edged and collage-like, while DOOM treats rhyme as architecture.",
@@ -218,16 +164,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#101018",
     tc: "#fff",
-    ac: "#aaaacc",
-    brand: "DIGABLE PLANETS",
-    hl: "Reachin'",
-    artist: "Digable Planets",
-    year: "1993",
+    ...RECORDS["Reachin'"],
     genre: "JAZZ RAP",
-    coverQuery: "Digable Planets Reachin",
-    desc: "Cool-school jazz rap with bebop samples, effortless flow, and smoky atmosphere.",
-    pills: ["13 TRACKS", "1993", "JAZZ RAP"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/reachin-a-new-refutation-of-time-and-space/725211790?uo=4&app=itunes",
     story: {
       en: [
         "Reachin' carries bebop cool into early-'90s rap without turning jazz into a museum object. The references are alive, playful, and street-level.",
@@ -244,16 +183,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a0d1a",
     tc: "#fff",
-    ac: "#ff6aff",
-    brand: "SHING02",
-    hl: "400",
-    artist: "Shing02",
-    year: "2001",
+    ...RECORDS["400"],
     genre: "BILINGUAL RAP",
-    coverQuery: "Shing02 400",
-    desc: "A boundary-crossing record with Japanese and English writing over jazz-inflected production.",
-    pills: ["12 TRACKS", "2001", "BILINGUAL"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/400-ep/1465862499?uo=4&app=itunes",
     story: {
       en: [
         "400 captures Shing02 as a border-crossing writer. Language shifts become part of the rhythm rather than a novelty.",
@@ -270,16 +202,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#0d1a1a",
     tc: "#fff",
-    ac: "#4affee",
-    brand: "GURU",
-    hl: "Jazzmatazz Vol.1",
-    artist: "Guru",
-    year: "1993",
+    ...RECORDS["Jazzmatazz Vol.1"],
     genre: "JAZZ HIP-HOP",
-    coverQuery: "Guru Jazzmatazz Vol. 1",
-    desc: "A pioneering meeting point between live jazz performance and rap.",
-    pills: ["14 TRACKS", "1993", "PIONEER"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/jazzmatazz-vol-1/723627224?uo=4&app=itunes",
     story: {
       en: [
         "Jazzmatazz Vol.1 is important because it asked jazz and rap to share the same room in real time. Guru was not only sampling jazz; he was inviting jazz musicians into the process.",
@@ -296,16 +221,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#e8e8f5",
     tc: "#0d0d1a",
-    ac: "#1a1a8a",
-    brand: "DE LA SOUL",
-    hl: "3 Feet High",
-    artist: "De La Soul",
-    year: "1989",
+    ...RECORDS["3 Feet High and Rising"],
     genre: "ALT HIP-HOP",
-    coverQuery: "De La Soul 3 Feet High and Rising",
-    desc: "A playful, psychedelic debut that opened new doors for alternative hip-hop.",
-    pills: ["24 TRACKS", "1989", "CLASSIC"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/3-feet-high-and-rising/1673853423?uo=4&app=itunes",
     story: {
       en: [
         "3 Feet High and Rising made hip-hop feel like a collage wall: jokes, skits, samples, bright colors, and unexpected turns all living together.",
@@ -322,16 +240,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a0d0a",
     tc: "#fff",
-    ac: "#ff9933",
-    brand: "COMMON",
-    hl: "Resurrection",
-    artist: "Common",
-    year: "1994",
+    ...RECORDS["Resurrection"],
     genre: "CONSCIOUS RAP",
-    coverQuery: "Common Resurrection album",
-    desc: "Lyrically dense, jazz-rooted, and deeply introspective.",
-    pills: ["15 TRACKS", "1994", "CONSCIOUS"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/resurrection/267707382?uo=4&app=itunes",
     story: {
       en: [
         "Resurrection is where Common's early voice sharpens into a signature. The writing is inward-looking but never sealed off from the world around it.",
@@ -348,16 +259,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#0a0d1a",
     tc: "#fff",
-    ac: "#336aff",
-    brand: "FAT JON",
-    hl: "Hundred Eight Stars",
-    artist: "Fat Jon",
-    year: "2004",
+    ...RECORDS["Hundred Eight Stars"],
     genre: "INSTRUMENTAL",
-    coverQuery: "Fat Jon Hundred Eight Stars",
-    desc: "Spacey, cinematic instrumental hip-hop that pairs naturally with the Nujabes universe.",
-    pills: ["12 TRACKS", "2004", "CINEMATIC"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/hundred-eight-stars/354643804?uo=4&app=itunes",
     story: {
       en: [
         "Hundred Eight Stars shows Fat Jon's talent for making instrumental hip-hop feel spacious. The tracks move with a cinematic calm rather than a club impulse.",
@@ -374,16 +278,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#f0f5e8",
     tc: "#0d1a0d",
-    ac: "#2a6614",
-    brand: "UYAMA HIROTO",
-    hl: "Music for Freedom",
-    artist: "Uyama Hiroto",
-    year: "2007",
+    ...RECORDS["A Son of the Sun"],
     genre: "NEO SOUL",
-    coverQuery: "Uyama Hiroto A Son of the Sun",
-    desc: "Warm neo-soul and jazz fusion carrying the meditative spirit of Hydeout.",
-    pills: ["11 TRACKS", "2007", "NEO SOUL"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/a-son-of-the-sun/1367831450?uo=4&app=itunes",
     story: {
       en: [
         "Uyama Hiroto extends the Hydeout spirit toward live instrumentation and long melodic arcs. His music feels less like a loop and more like weather passing through a room.",
@@ -400,16 +297,9 @@ const ALBUMS: Album[] = [
   {
     bg: "#1a1410",
     tc: "#fff",
-    ac: "#cc9933",
-    brand: "NAS",
-    hl: "Illmatic",
-    artist: "Nas",
-    year: "1994",
+    ...RECORDS["Illmatic"],
     genre: "BOOM BAP",
-    coverQuery: "Nas Illmatic",
-    desc: "Ten tracks, thirty-nine minutes, and one of rap's most complete debut statements.",
-    pills: ["10 TRACKS", "1994", "CLASSIC"],
-    cta: "READ",
+    store: "https://music.apple.com/us/album/illmatic/856131729?uo=4&app=itunes",
     story: {
       en: [
         "Illmatic is compact because it wastes almost nothing. Every track contributes to the same Queensbridge world, but each producer gives that world a different temperature.",
@@ -426,18 +316,6 @@ const ALBUMS: Album[] = [
 ];
 
 const N = ALBUMS.length;
-const CARD_W = 560;
-const FULL_CARD_W = 870;
-const CARD_H = 160;
-const FULL_CARD_H = 620;
-const GAP = -110;
-const STEP = CARD_H + GAP;
-const TILT = -34;
-const STAGE_H = 660;
-const SLOTS = 18;
-const SHIFT_AMOUNT_PEEK = 60;
-const SHIFT_AMOUNT_FULL = 210;
-
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
 }
@@ -609,7 +487,7 @@ const WIKI_CONTEXT: Record<string, WikiContext> = {
       ],
     },
   },
-  "3 Feet High": {
+  "3 Feet High and Rising": {
     sourceUrl: "https://en.wikipedia.org/wiki/3_Feet_High_and_Rising",
     sourceLabel: "Wikipedia: 3 Feet High and Rising",
     notes: {
@@ -657,7 +535,7 @@ const WIKI_CONTEXT: Record<string, WikiContext> = {
       ],
     },
   },
-  "Music for Freedom": {
+  "A Son of the Sun": {
     sourceUrl: "https://es.wikipedia.org/wiki/A_Son_of_the_Sun",
     sourceLabel: "Wikipedia: A Son of the Sun",
     notes: {
@@ -691,383 +569,279 @@ const WIKI_CONTEXT: Record<string, WikiContext> = {
   },
 };
 
-const getCoverKey = (album: Album) => `${album.artist}-${album.hl}`;
+type Preview = { index: number; title: string; album: string };
+const serial = (index: number) => String(index + 1).padStart(2, '0');
+const distance = (n: number) => mod(n + N / 2, N) - N / 2;
+const send = (type: string, index?: number) => window.parent.postMessage({ type, index }, location.origin);
 
-const Card: React.FC<{
-  albumIndex: number;
-  slotIndex: number;
-  scrollOff: number;
-  activeCardId: number | null;
-  activeMode: ActiveMode;
-  coverUrl?: string;
-  storyLang: StoryLang;
-  onActivate: (slotIndex: number) => void;
-  onCollapse: (e: React.MouseEvent) => void;
-  onLangChange: (lang: StoryLang) => void;
-}> = ({
-  albumIndex,
-  slotIndex,
-  scrollOff,
-  activeCardId,
-  activeMode,
-  coverUrl,
-  storyLang,
-  onActivate,
-  onCollapse,
-  onLangChange,
-}) => {
-  const album = ALBUMS[albumIndex];
-  const isPeek = activeCardId === slotIndex && activeMode === 'peek';
-  const isFull = activeCardId === slotIndex && activeMode === 'full';
-  const isActive = activeCardId === slotIndex;
-
-  const frac = mod(scrollOff, STEP);
-  const y = slotIndex * STEP - frac;
-
-  let finalY = y;
-  if (activeCardId !== null && !isActive) {
-    const shift = activeMode === 'peek' ? SHIFT_AMOUNT_PEEK : SHIFT_AMOUNT_FULL;
-    if (slotIndex < activeCardId) {
-      finalY -= shift;
-    } else {
-      finalY += shift;
-    }
-  }
-
-  const normY = Math.max(0, Math.min(1, y / STAGE_H));
-  const scaleX = 0.52 + normY * 0.48;
-  const scaleY = 0.70 + normY * 0.30;
-  const bright = Math.max(0.32, 0.4 + normY * 0.6);
-  const vis = y > -CARD_H - 10 && y < STAGE_H + 10;
-
-  const lightBg = ['#f5f0e8', '#e8e8f5', '#f0f5e8'].includes(album.bg);
-  const ctaFg = lightBg ? '#fff' : album.bg;
-  const wikiContext = WIKI_CONTEXT[album.hl];
-  const story = [
-    ...album.story[storyLang],
-    ...(wikiContext?.notes[storyLang] ?? []),
-  ];
-
+function Sleeve({ album, reveal }: { album: Album; reveal: number }) {
+  const [failed, setFailed] = useState(false);
   return (
-    <motion.div
-      className={`card ${isFull ? 'expanded' : ''} ${isPeek ? 'peeking' : ''}`}
-      initial={false}
-      animate={{
-        top: isFull ? (STAGE_H - FULL_CARD_H) / 2 : (isPeek ? finalY - 30 : finalY),
-        left: isFull ? (CARD_W - FULL_CARD_W) / 2 : 0,
-        width: isFull ? FULL_CARD_W : CARD_W,
-        height: isFull ? FULL_CARD_H : CARD_H,
-        rotateX: isFull ? 0 : (isPeek ? -25 : TILT),
-        rotateZ: isFull ? 0 : (isPeek ? -6 : 0),
-        scaleX: isFull ? 1 : (isPeek ? 1.04 : scaleX),
-        scaleY: isFull ? 1 : (isPeek ? 1.04 : scaleY),
-        filter: isFull ? 'brightness(1.08)' : (isPeek ? 'brightness(1.08)' : `brightness(${bright})`),
-        opacity: vis ? 1 : 0,
-        zIndex: isFull ? 1000 : (isPeek ? 999 : slotIndex),
-        x: isFull ? 0 : (isPeek ? 12 : 0),
-      }}
-      transition={transitionConfig}
-      onClick={(e) => {
-        e.stopPropagation();
-        if (activeCardId === null || (isActive && activeMode === 'peek')) {
-          onActivate(slotIndex);
-        }
-      }}
-      style={{
-        pointerEvents: activeCardId !== null && !isActive ? 'none' : 'all',
-      }}
-    >
-      <div className="card-face" style={{ background: album.bg, color: album.tc }}>
-        {coverUrl && <img src={coverUrl} alt="" className="card-cover-bg" referrerPolicy="no-referrer" />}
-        <div className="card-shade" />
-        <div className="card-nav">
-          <div className="nav-dots">
-            <div className="nav-dot"></div>
-            <div className="nav-dot"></div>
-            <div className="nav-dot"></div>
-          </div>
-          <span className="nav-brand" style={{ color: album.ac }}>{album.brand}</span>
-          <div className="nav-r">
-            <span className="nav-lnk">About</span>
-            <span className="nav-lnk">Tracks</span>
-            <span className="nav-lnk">Story</span>
-            <span className="nav-btn" style={{ background: album.ac, color: ctaFg }}>{album.cta}</span>
-          </div>
-        </div>
-        <div className="card-body">
-          <div className="cover-tile">
-            {coverUrl ? (
-              <img src={coverUrl} alt={`${album.hl} cover`} referrerPolicy="no-referrer" />
-            ) : (
-              <span>{album.brand.slice(0, 2)}</span>
-            )}
-          </div>
-          <div className="card-copy">
-            <div className="card-hl" style={{ color: album.tc }}>{album.hl}</div>
-            <div className="card-artist" style={{ color: album.tc }}>{album.artist}</div>
-            <div className="card-sub" style={{ color: album.ac }}>{album.year} · {album.genre}</div>
-          </div>
-        </div>
-        {isPeek && (
-          <div className="peek-strip">
-            <span>{storyLang === 'en' ? 'Preview' : '偷看'}</span>
-            <p>{album.desc}</p>
-          </div>
-        )}
-      </div>
-
-      <AnimatePresence>
-        {isFull && (
-          <motion.div
-            className="card-exp"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 15 }}
-            transition={{ duration: 0.3, delay: 0.15 }}
-          >
-            <div className="article-bar">
-              <span>Chill FM Archive</span>
-              <strong>{album.artist}</strong>
-              <div className="article-actions" onClick={(e) => e.stopPropagation()}>
-                <button className={storyLang === 'en' ? 'active' : ''} onClick={() => onLangChange('en')}>EN</button>
-                <button className={storyLang === 'zh' ? 'active' : ''} onClick={() => onLangChange('zh')}>中文</button>
-                <button className="article-close" onClick={(e) => { e.stopPropagation(); onCollapse(e); }}>x</button>
-              </div>
-            </div>
-
-            <div className="article-scroll" onClick={(e) => e.stopPropagation()}>
-              <figure className="article-hero">
-                {coverUrl ? (
-                  <img src={coverUrl} alt={`${album.hl} cover`} referrerPolicy="no-referrer" />
-                ) : (
-                  <div className="article-hero-fallback" style={{ background: album.bg, color: album.tc }}>
-                    {album.brand}
-                  </div>
-                )}
-                <div className="article-play">READ</div>
-              </figure>
-
-              <header className="article-head">
-                <p className="article-kicker" style={{ color: album.ac }}>{album.genre} / {album.year}</p>
-                <h1>{album.hl}: {storyLang === 'en' ? 'the sound behind the myth' : '神话背后的声音'}</h1>
-                <p className="article-deck">{album.desc}</p>
-                <p className="article-meta">
-                  {storyLang === 'en' ? 'Saturday, April 25th, 2026' : '2026年4月25日，星期六'} — Chill FM Library
-                </p>
-              </header>
-
-              <article className="article-body">
-                {story.map((paragraph, idx) => (
-                  <React.Fragment key={paragraph}>
-                    {idx === 3 && (
-                      <h2>{storyLang === 'en' ? 'Archive Notes' : '档案笔记'}</h2>
-                    )}
-                    <p>{paragraph}</p>
-                  </React.Fragment>
-                ))}
-
-                <aside className="article-sidebar">
-                  <h3>{storyLang === 'en' ? 'Related Listening' : '延伸聆听'}</h3>
-                  <div className="exp-pills">
-                    <div className="exp-pill ac" style={{ background: album.ac, color: ctaFg }}>{album.cta}</div>
-                    {album.pills.map((p, idx) => (
-                      <div key={idx} className="exp-pill">{p}</div>
-                    ))}
-                  </div>
-                </aside>
-
-                {wikiContext && (
-                  <a
-                    className="story-source"
-                    href={wikiContext.sourceUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {storyLang === 'en' ? 'Source' : '资料来源'}: {wikiContext.sourceLabel}
-                  </a>
-                )}
-              </article>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
+    <span className="package">
+      <span className="disc" aria-hidden style={{ transform: `translateX(${reveal * 38}%)` }} />
+      <span className="jacket" style={{ background: failed ? album.bg : `center / cover url(${album.cover})`, color: album.tc }}>
+        {failed ? <strong>{album.hl}</strong> :
+          <img src={album.cover} alt={album.hl} draggable={false} referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
+      </span>
+    </span>
   );
-};
+}
+
+function Booklet({ index, lang, previews, artist, onTurn, close, switchLanguage }: {
+  artist?: string; onTurn: (direction: number) => void;
+  index: number; lang: StoryLang; previews: Preview[]; close: () => void; switchLanguage: () => void;
+}) {
+  const album = ALBUMS[index];
+  const notes = WIKI_CONTEXT[album.hl];
+  const paper = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (paper.current) paper.current.scrollTop = 0;
+  }, [index]);
+  const cn = lang === 'zh';
+  const reduced = useReducedMotion();
+  return (
+    <motion.section className="booklet" role="dialog" aria-modal="true" aria-labelledby="title"
+      initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+      exit={{ opacity: 0, scale: reduced ? 1 : .81 }} transition={{ ...transitionConfig, duration: reduced ? 0 : .32 }}>
+      <header className="paper-bar">
+        <button onClick={close} autoFocus>← {cn ? '返回唱片堆' : 'Back to records'}</button>
+        <span>CHILL FM / {serial(index)}</span>
+        <button onClick={switchLanguage}>{cn ? 'EN' : '中文'}</button>
+      </header>
+      <div ref={paper} className="paper-scroll" tabIndex={0}>
+        <motion.article key={index} initial={reduced ? false : { scale: .82, rotateX: -12, y: 26 }}
+          animate={{ scale: 1, rotateX: 0, y: 0 }} transition={transitionConfig}>
+          <header className="album-head">
+            <motion.div initial={reduced ? false : { x: 18, rotate: -5 }} animate={{ x: 0, rotate: 0 }} transition={transitionConfig}>
+              <Sleeve album={album} reveal={1} />
+            </motion.div>
+            <div>
+              <p className="catalog">{album.year} &nbsp; / &nbsp; {album.genre}</p>
+              <h1 id="title">{album.hl}</h1>
+              <p className="artist">{artist ? (
+                <><button className="artist-link" onClick={() => window.parent.postMessage({ type: 'STACK_ARTIST', artist }, location.origin)}>
+                  {artist} ↗
+                </button>{album.artist.slice(artist.length)}</>
+              ) : album.artist}</p>
+              <a className="album-store" href={album.store} target="_blank" rel="noreferrer"
+                aria-label={cn ? '在 iTunes 查看专辑' : 'View album on iTunes'}>
+                <img src="../itunes-store.svg" alt="Get it on iTunes" />
+              </a>
+            </div>
+          </header>
+          {previews.length > 0 && (
+            <div className="previews">
+              <h2>{cn ? '回电台试听' : 'Preview on the radio'}</h2>
+              {previews.map(track => (
+                <button key={track.index} onClick={() => send('STACK_PREVIEW', track.index)}>
+                  <span aria-hidden>▶</span> {track.title} <small>0:30 ↗</small>
+                </button>
+              ))}
+            </div>
+          )}
+          <h2>{cn ? '关于这张唱片' : 'About the record'}</h2>
+          {album.story[lang].map(p => <p key={p}>{p}</p>)}
+          {notes && <>
+            <h2>{cn ? '档案笔记' : 'Archive notes'}</h2>
+            {notes.notes[lang].map(p => <p key={p}>{p}</p>)}
+            <a className="source" href={notes.sourceUrl} target="_blank" rel="noreferrer">{notes.sourceLabel} ↗</a>
+          </>}
+          <nav className="turn-pages">
+            <button onClick={() => onTurn(-1)}>← {cn ? '上一张唱片' : 'Previous record'}</button>
+            <button onClick={() => onTurn(1)}>{cn ? '下一张唱片' : 'Next record'} →</button>
+          </nav>
+        </motion.article>
+      </div>
+    </motion.section>
+  );
+}
 
 export default function App() {
-  const [scrollOff, setScrollOff] = useState(0);
+  const [lang, setLang] = useState<StoryLang>('en');
+  const [dark, setDark] = useState(true);
+  const [artists, setArtists] = useState<string[]>([]);
+  const [playingAlbum, setPlayingAlbum] = useState<string>();
+  const [tracks, setTracks] = useState<Preview[]>([]);
+  const [reading, setReading] = useState(false);
+  const [position, setPosition] = useState(0);
   const scrollRef = useRef(0);
   const targetRef = useRef(0);
-  const [activeCardId, setActiveCardId] = useState<number | null>(null);
-  const [activeMode, setActiveMode] = useState<ActiveMode>('idle');
-  const [storyLang, setStoryLang] = useState<StoryLang>('en');
-  const [stackTheme, setStackTheme] = useState<StackTheme>('light');
-  const [coverMap, setCoverMap] = useState<Record<string, string>>({});
   const rafRef = useRef<number | null>(null);
-  const coverCacheRef = useRef<Record<string, string>>({});
+  const wheelTimer = useRef<number | undefined>(undefined);
+  const stage = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const cn = lang === 'zh';
+  const selected = mod(Math.round(position), N);
+  const album = ALBUMS[selected];
 
-  const handleActivate = (slotIdx: number) => {
-    if (activeCardId === slotIdx && activeMode === 'peek') {
-      setActiveMode('full');
-    } else {
-      setActiveCardId(slotIdx);
-      setActiveMode('peek');
-    }
-  };
-
-  const handleCollapse = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setActiveCardId(null);
-    setActiveMode('idle');
-  };
-
-  useEffect(() => {
-    const handleThemeMessage = (event: MessageEvent) => {
-      if (event.data?.type !== 'STACK_THEME') return;
-      if (event.data.theme === 'light' || event.data.theme === 'dark') {
-        setStackTheme(event.data.theme);
-      }
-    };
-
-    window.addEventListener('message', handleThemeMessage);
-    return () => window.removeEventListener('message', handleThemeMessage);
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    const controllers: AbortController[] = [];
-
-    const loadCover = async (album: Album) => {
-      const key = getCoverKey(album);
-      if (coverCacheRef.current[key]) return;
-
-      const controller = new AbortController();
-      controllers.push(controller);
-
-      try {
-        const response = await fetch(
-          `https://itunes.apple.com/search?term=${encodeURIComponent(album.coverQuery)}&entity=album&limit=1`,
-          { signal: controller.signal },
-        );
-        if (!response.ok) return;
-
-        const data = await response.json();
-        const artwork = data?.results?.[0]?.artworkUrl100 as string | undefined;
-        if (!artwork) return;
-
-        const largeArtwork = artwork.replace('100x100bb.jpg', '600x600bb.jpg');
-        coverCacheRef.current[key] = largeArtwork;
-        if (!cancelled) {
-          setCoverMap((prev) => ({ ...prev, [key]: largeArtwork }));
-        }
-      } catch {
-        // Cover loading is progressive; color cards remain as fallback.
-      }
-    };
-
-    ALBUMS.forEach((album) => {
-      void loadCover(album);
-    });
-
-    return () => {
-      cancelled = true;
-      controllers.forEach((controller) => controller.abort());
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleOutside = () => {
-      if (activeMode !== 'idle') {
-        setActiveCardId(null);
-        setActiveMode('idle');
-      }
-    };
-    window.addEventListener('click', handleOutside);
-    return () => window.removeEventListener('click', handleOutside);
-  }, [activeMode]);
-
+  // Keep the continuous stack motion and take the short path across the seam.
   const smoothLoop = useCallback(() => {
-    const diff = targetRef.current - scrollRef.current;
-    let d = mod(diff, N * STEP);
-    if (d > (N * STEP) / 2) d -= N * STEP;
+    const delta = distance(targetRef.current - scrollRef.current);
+    const settled = Math.abs(delta) < .002 || reduced;
+    scrollRef.current = mod(settled ? targetRef.current : scrollRef.current + delta * .13, N);
+    setPosition(scrollRef.current);
+    rafRef.current = settled ? null : requestAnimationFrame(smoothLoop);
+  }, [reduced]);
 
-    scrollRef.current += d * 0.13;
-    scrollRef.current = mod(scrollRef.current, N * STEP);
-    setScrollOff(scrollRef.current);
-
-    if (Math.abs(d) > 0.4) {
-      rafRef.current = requestAnimationFrame(smoothLoop);
-    } else {
-      scrollRef.current = mod(targetRef.current, N * STEP);
-      setScrollOff(scrollRef.current);
+  const moveTo = useCallback((target: number, instant = false) => {
+    window.clearTimeout(wheelTimer.current);
+    targetRef.current = mod(target, N);
+    if (instant) {
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
+      scrollRef.current = targetRef.current;
+      setPosition(targetRef.current);
+    } else if (rafRef.current === null) {
+      rafRef.current = requestAnimationFrame(smoothLoop);
     }
-  }, []);
+  }, [smoothLoop]);
+  const step = (direction: number) => moveTo(Math.round(targetRef.current) + direction);
+  const read = () => {
+    moveTo(selected, true);
+    setReading(true);
+  };
+  const close = () => {
+    setReading(false);
+    requestAnimationFrame(() => stage.current?.focus({ preventScroll: true }));
+  };
 
   useEffect(() => {
-    const handleWheel = (e: WheelEvent) => {
-      if (activeMode === 'full') return;
-      e.preventDefault();
-      targetRef.current = mod(targetRef.current + e.deltaY * 0.7, N * STEP);
-      if (!rafRef.current) rafRef.current = requestAnimationFrame(smoothLoop);
-    };
-
-    let ty0 = 0;
-    const handleTouchStart = (e: TouchEvent) => {
-      ty0 = e.touches[0].clientY;
-    };
-    const handleTouchMove = (e: TouchEvent) => {
-      if (activeMode === 'full') return;
-      e.preventDefault();
-      const dy = ty0 - e.touches[0].clientY;
-      ty0 = e.touches[0].clientY;
-      targetRef.current = mod(targetRef.current + dy * 1.1, N * STEP);
-      if (!rafRef.current) rafRef.current = requestAnimationFrame(smoothLoop);
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-
-    return () => {
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
+    document.documentElement.lang = cn ? 'zh-CN' : 'en';
+  }, [cn]);
+  useEffect(() => {
+    let open = false;
+    const sync = (event: MessageEvent) => {
+      if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'STACK_SYNC') return;
+      const data = event.data;
+      setLang(data.lang === 'CN' ? 'zh' : 'en');
+      setDark(data.dark);
+      setTracks(data.tracks);
+      setArtists(data.artists ?? []);
+      setPlayingAlbum(data.playingAlbum);
+      if (data.visible && !open) {
+        const index = ALBUMS.findIndex(record => record.hl === data.album);
+        moveTo(index < 0 ? Math.round(scrollRef.current) : index, true);
+        setReading(false);
+        stage.current?.focus({ preventScroll: true });
       }
+      if (!data.visible) setReading(false);
+      open = data.visible;
     };
-  }, [activeMode, smoothLoop]);
+    window.addEventListener('message', sync);
+    if (window.parent !== window) send('STACK_READY');
+    return () => {
+      window.removeEventListener('message', sync);
+      window.clearTimeout(wheelTimer.current);
+      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    };
+  }, [moveTo]);
 
-  const baseIdx = Math.floor(scrollOff / STEP);
-  const slots = Array.from({ length: SLOTS }, (_, s) => s);
+  const handleKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    if (reading) {
+      if (e.key === 'Escape') close();
+      return;
+    }
+    if (e.key.startsWith('Arrow')) stage.current?.focus({ preventScroll: true });
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') step(1);
+    else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') step(-1);
+    else if ((e.key === 'Enter' || e.key === ' ') && !(e.target instanceof HTMLButtonElement)) read();
+    else return;
+    e.preventDefault();
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => handleKey(e);
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+
+  const drag = useRef<{ y: number; start: number; moved: boolean } | null>(null);
+  const begin = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    drag.current = { y: e.clientY, start: scrollRef.current, moved: false };
+  };
+  const slide = (e: PointerEvent<HTMLDivElement>) => {
+    const gesture = drag.current;
+    if (!gesture || !e.isPrimary) return;
+    const dy = gesture.y - e.clientY;
+    if (!gesture.moved && Math.abs(dy) < 6) return;
+    gesture.moved = true;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    moveTo(gesture.start + dy / 94, true);
+  };
+  const settle = () => {
+    if (drag.current?.moved) moveTo(Math.round(targetRef.current));
+    drag.current = null;
+  };
+  const hint = cn ? '上下滑动选片 · 点击封面阅读' : 'Scroll to browse · Tap the cover to read';
 
   return (
-    <div id="wrap" data-theme={stackTheme}>
-      <div id="stage">
-        {slots.map((s) => {
-          const albumIndex = mod(baseIdx + s, N);
-          const album = ALBUMS[albumIndex];
-          return (
-            <Card
-              key={s}
-              slotIndex={s}
-              albumIndex={albumIndex}
-              scrollOff={scrollOff}
-              activeCardId={activeCardId}
-              activeMode={activeMode}
-              coverUrl={coverMap[getCoverKey(album)]}
-              storyLang={storyLang}
-              onActivate={handleActivate}
-              onCollapse={handleCollapse}
-              onLangChange={setStoryLang}
-            />
-          );
-        })}
+    <div id="wrap" data-theme={dark ? 'dark' : 'light'}>
+      <header className="masthead"><b>CHILL FM</b><span>{cn ? '唱片馆' : 'RECORD ARCHIVE'}</span></header>
+      <div className="collection" inert={reading}
+        onWheel={e => {
+          if (e.ctrlKey || !e.deltaY) return;
+          const change = e.deltaY * (e.deltaMode === 0 ? 1 / 145 : .32);
+          moveTo(targetRef.current + Math.max(-1, Math.min(change, 1)));
+          wheelTimer.current = window.setTimeout(() => moveTo(Math.round(targetRef.current)), 105);
+        }}
+        onPointerDown={begin} onPointerMove={slide} onPointerCancel={settle} onPointerUp={settle}>
+        <div id="stage" ref={stage} tabIndex={-1} role="group" aria-label={hint}>
+          {ALBUMS.map((record, i) => {
+            const offset = distance(i - position);
+            const d = Math.abs(offset);
+            if (d >= 4) return null;
+            const focus = Math.max(0, 1 - d);
+            const scale = 1 - Math.min(d, 1) * .12 - d * .058;
+            const tilt = -42 + focus * 36;
+            const y = Math.sign(offset) * (d * 13 + (1 - scale) * 50 + (1 - focus) * 10);
+            const active = i === selected;
+            const label = active ? (cn ? '阅读' : 'Read') : (cn ? '选择' : 'Select');
+            return (
+              <button key={record.hl} type="button" className="card" aria-current={active}
+                aria-label={label + ' · ' + record.hl} tabIndex={active ? 0 : -1}
+                style={{
+                  transform: `translate3d(${-16 * focus}%, ${y}%, 0) perspective(820px) rotateX(${tilt}deg) scale(${scale})`,
+                  zIndex: Math.round(1000 - d * 100),
+                  filter: `brightness(${1 - Math.min(.48, d * .145)})`,
+                  opacity: Math.min(1, 4 - d),
+                }}
+                onClick={() => {
+                  if (active) read();
+                  else {
+                    stage.current?.focus({ preventScroll: true });
+                    moveTo(i);
+                  }
+                }}>
+                <Sleeve album={record} reveal={focus} />
+              </button>
+            );
+          })}
+        </div>
+        <footer className="caption">
+          <button className="step" aria-label={cn ? '上一张' : 'Previous record'} onClick={() => step(-1)}>↑</button>
+          <button className="selected" onClick={read} aria-live="polite">
+            <small>{playingAlbum === album.hl && <b className="on-air">{cn ? '正在试听' : 'ON AIR'}</b>}{serial(selected)} <span>/ {N}</span></small>
+            <strong>{album.hl}</strong>
+            <span>{album.artist} &nbsp;·&nbsp; {album.year}</span>
+          </button>
+          <button className="step" aria-label={cn ? '下一张' : 'Next record'} onClick={() => step(1)}>↓</button>
+          <p>{hint}</p>
+        </footer>
       </div>
+      <AnimatePresence>
+        {reading && <>
+          <motion.div className="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
+          <Booklet artist={artists.find(name => album.artist === name || album.artist.startsWith(name + ' ft. ') || album.artist.startsWith(name + ', '))}
+            onTurn={direction => moveTo(selected + direction, true)}
+            index={selected} lang={lang} previews={tracks.filter(track => track.album === album.hl)}
+            close={close} switchLanguage={() => {
+              if (window.parent === window) setLang(cn ? 'en' : 'zh');
+              else send('STACK_LANG');
+            }} />
+        </>}
+      </AnimatePresence>
     </div>
   );
 }

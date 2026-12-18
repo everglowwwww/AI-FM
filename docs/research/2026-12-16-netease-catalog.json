@@ -1,0 +1,214 @@
+{
+  "checkedOn": "2026-12-16",
+  "scope": "Catalog metadata only; no audio was downloaded or cached.",
+  "result": "11 of 11 current tracks have title/artist catalog candidates. This does not establish exact recording equivalence, full-track availability, embedding permission, or mainland playback.",
+  "limitation": "The browser site-safety gate blocked music.163.com during official page verification; no playback success is claimed.",
+  "feeField": "Provider raw metadata, preserved without treating it as proof of playback or reuse permission.",
+  "tracks": [
+    {
+      "currentTitle": "Feather (feat. Cise Starr & Akin)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 22821099,
+        "title": "Feather (feat.Cise Starr & Akin from CYNE)",
+        "artists": [
+          "Nujabes",
+          "Cise Starr",
+          "Akin Yai"
+        ],
+        "album": "modal soul",
+        "durationMs": 175360,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=22821099"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Feather&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324826,
+        "title": "Luv (Sic)",
+        "artists": [
+          "Nujabes"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 289026,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324826"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) pt2 (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324827,
+        "title": "Luv (sic) pt2",
+        "artists": [
+          "Nujabes"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 275440,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324827"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29+pt2&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) pt3 (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324828,
+        "title": "Luv (sic.) pt3",
+        "artists": [
+          "Nujabes",
+          "Shing02"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 374200,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324828"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29+pt3&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) pt4 (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324829,
+        "title": "Luv (sic) pt4",
+        "artists": [
+          "Nujabes",
+          "Shing02"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 312400,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324829"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29+pt4&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) pt5 (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324830,
+        "title": "Luv (sic) pt5",
+        "artists": [
+          "Nujabes",
+          "Shing02"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 349786,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324830"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29+pt5&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Luv(sic) Grand Finale (feat. Shing02)",
+      "currentArtist": "Nujabes",
+      "catalogCandidate": {
+        "id": 39324831,
+        "title": "Luv (sic) Grand Finale",
+        "artists": [
+          "Nujabes",
+          "Shing02"
+        ],
+        "album": "Luv(sic) Hexalogy",
+        "durationMs": 316760,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=39324831"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Nujabes+Luv%28sic%29+Grand+Finale&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Electric Relaxation",
+      "currentArtist": "A Tribe Called Quest",
+      "catalogCandidate": {
+        "id": 16330812,
+        "title": "Electric Relaxation",
+        "artists": [
+          "A Tribe Called Quest"
+        ],
+        "album": "Midnight Marauders",
+        "durationMs": 243855,
+        "fee": 8,
+        "url": "https://music.163.com/song?id=16330812"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=A+Tribe+Called+Quest+Electric+Relaxation&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Rebirth of Slick (Cool Like Dat)",
+      "currentArtist": "Digable Planets",
+      "catalogCandidate": {
+        "id": 17433970,
+        "title": "Rebirth Of Slick (Cool Like Dat)",
+        "artists": [
+          "Digable Planets"
+        ],
+        "album": "Reachin' (A New Refutation Of Time And Space)",
+        "durationMs": 261266,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=17433970"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Digable+Planets+Rebirth+of+Slick+%28Cool+Like+Dat%29&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Mass Appeal",
+      "currentArtist": "Gang Starr",
+      "catalogCandidate": {
+        "id": 18055577,
+        "title": "Mass Appeal",
+        "artists": [
+          "Gang Starr"
+        ],
+        "album": "Hard To Earn",
+        "durationMs": 221026,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=18055577"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Gang+Starr+Mass+Appeal&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    },
+    {
+      "currentTitle": "Respiration (feat. Common)",
+      "currentArtist": "Black Star",
+      "catalogCandidate": {
+        "id": 16823552,
+        "title": "Respiration",
+        "artists": [
+          "Black Star",
+          "Common"
+        ],
+        "album": "Mos Def & Talib Kweli Are Black Star",
+        "durationMs": 365333,
+        "fee": 1,
+        "url": "https://music.163.com/song?id=16823552"
+      },
+      "catalogQueryUrl": "https://music.163.com/api/search/get?s=Black+Star+Respiration&type=1&limit=5",
+      "playbackVerification": "not_verified",
+      "recordingVersionVerification": "not_verified"
+    }
+  ]
+}

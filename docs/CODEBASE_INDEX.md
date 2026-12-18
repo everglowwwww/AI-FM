@@ -1,17 +1,22 @@
 # Codebase Index
 
-- `src/App.tsx`: Main Chill FM shell, playback state, canvas visualizer, gallery coordination, queue, story, AI modal, and artist panel.
+- `src/App.tsx`: Main Chill FM shell, playback state, canvas visualizer, gallery coordination, queue, story, and artist panel.
+- `src/lib/useRadioPlayer.ts`: Shared HTML audio controls, preview events, timeout and retry.
+- `src/components/ListeningOptions.tsx`: iTunes Store badge and credit below the receiver.
+- `src/lib/useFavorites.ts` and `src/components/FavoriteButton.tsx`: Local favorites and shared controls.
 - `src/components/IntroOverlay.tsx`: Centered radio launch overlay.
-- `src/components/StackScreen.tsx`: Second-screen iframe wrapper for `3d-album-stack`, including the mini player overlay and stack theme toggle.
-- `src/components/gallery/MusicGalleryItem.tsx`: Vertical gallery album card.
-- `src/components/gallery/galleryConstants.ts`: Shared gallery sizing constants.
+- `src/components/ArtistPanel.tsx`: Bilingual artist dialog with radio previews and links to related records.
+- `src/data/records.ts`: Shared titles, artist credits, years and artwork for all 15 records.
+- `src/components/OfficialListeningLink.tsx`: Bilingual official NetEase song-page link in the radio; pauses in-app playback when opened.
+- `src/components/StackScreen.tsx`: Second-screen iframe wrapper for `3d-album-stack`, with return navigation and theme toggle.
+- `src/components/gallery/MusicGalleryItem.tsx`: Sleeve, vinyl and album caption. Responsive sizing and scroll direction are in `src/index.css`.
 - `src/data/musicLibrary.ts`: Local track and artist catalog.
 - `src/lib/dotMatrix.ts`: Dot-matrix segment map and canvas text drawing helper.
-- `src/lib/youtubeIframeApi.ts`: YouTube IFrame API script loader and window typing.
-- `src/services/groqService.ts`: Browser-side assistant request wrapper that calls `/api/ask-artist`.
 - `src/types/music.ts`: Shared music-related types.
 - `src/utils/time.ts`: Time formatting helper.
-- `api/ask-artist.js`: Vercel serverless route for Groq/Llama calls and server-only `GROQ_API_KEY` access.
-- `3d-album-stack/`: Workspace package for the independent 3D album reading experience loaded by iframe; receives parent theme messages via `postMessage`.
+- `3d-album-stack/`: Workspace package for the independent 3D album reading experience loaded by iframe; uses same-origin messages for album selection, theme, language and radio preview requests.
 - `scripts/build-with-stack.mjs`: Builds the stack workspace, copies it to public assets, then builds Chill FM.
+- `docs/PRODUCT_BRIEF.md`: Personal portfolio product scope, known gaps, staged work, and validation criteria.
+- `docs/AUDIO_SOURCE_AUDIT.md`: Mainland audio-source feasibility findings and track-by-track candidate summary.
+- `docs/research/2026-12-16-netease-catalog.json`: Dated catalog metadata evidence; playback and exact recordings remain unverified.
 - `package.json`: Root app package and npm workspace owner for `3d-album-stack`.
