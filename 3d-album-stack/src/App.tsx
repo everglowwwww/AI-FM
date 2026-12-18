@@ -4,6 +4,10 @@
  */
 
 import { useState, useEffect, useRef, useCallback, useEffectEvent, type PointerEvent } from 'react';
+import { CLASSICAL_RECORDS, RNB_RECORDS } from '../../src/data/additionalRecords';
+import { presets, isStation, type StationId } from '../../src/data/frequencies';
+import { snapRecord } from '../../src/lib/recordSnap';
+import { CITY_RECORDS } from '../../src/data/cityRecords';
 import { RECORDS } from '../../src/data/records';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 
@@ -18,6 +22,8 @@ interface Album {
   artist: string;
   year: string;
   genre: string;
+  credit?: string;
+  work?: string;
   story: Record<StoryLang, string[]>;
 }
 
@@ -27,7 +33,10 @@ interface WikiContext {
   notes: Record<StoryLang, string[]>;
 }
 
-const ALBUMS: Album[] = [
+const CITY_ALBUMS: Album[] = Object.values(CITY_RECORDS).map(record => ({
+  ...record, genre: 'CITY POP', bg: '#342337', tc: '#fff',
+}));
+const JAZZ_ALBUMS: Album[] = [
   {
     bg: "#0d0d1a",
     tc: "#fff",
@@ -74,14 +83,14 @@ const ALBUMS: Album[] = [
     store: "https://music.apple.com/us/album/luv-sic-hexalogy/1361503700?uo=4&app=itunes",
     story: {
       en: [
-        "The Luv(sic) series works because it grows up in public. Early chapters feel young and immediate, while later pieces carry distance, grief, and a quieter kind of wisdom.",
-        "Shing02's writing turns Nujabes' production into correspondence. The songs feel less like singles and more like letters that kept arriving through different seasons.",
-        "When heard together, the hexalogy becomes one of jazz rap's rare long-form narratives: romantic, reflective, and inseparable from the story of Nujabes himself.",
+        "Play the first and last chapters back to back. It feels like opening a bundle of letters that took years to arrive. The signatures still read Nujabes and Shing02. The reader has grown up.",
+        "In Part 2, the piano keeps circling back while Shing02 talks steadily on. Catch the beat where he draws breath and the piano finishes his thought.",
+        "By Grand Finale, the familiar drums return. What began as a love letter to music sounds like a reply addressed to Nujabes.",
       ],
       zh: [
-        "Luv(sic) 系列动人的地方，是它像在公众面前慢慢长大。早期章节年轻而直接，后来的部分则带着距离、失去和更安静的成熟。",
-        "Shing02 的文字把 Nujabes 的制作变成一种通信。这些歌不像单曲，更像在不同季节陆续寄来的信。",
-        "完整听下来，它成为爵士说唱里少见的长篇叙事：浪漫、反思，也和 Nujabes 本人的故事无法分开。",
+        "把第一章和终章连起来听，像翻开一叠隔了许多年才收齐的信。落款一直是 Nujabes 和 Shing02，读信的人却已经长大。",
+        "第二章里，钢琴一圈圈地绕回来，Shing02 却一直往前说。听听他在哪一拍换气，又在哪一拍让钢琴把话接过去。",
+        "等到《Grand Finale》，熟悉的鼓点又出现了。最初写给音乐的情书，听到这里，也像写给 Nujabes 的一封回信。",
       ],
     },
   },
@@ -315,7 +324,6 @@ const ALBUMS: Album[] = [
   },
 ];
 
-const N = ALBUMS.length;
 function mod(n: number, m: number) {
   return ((n % m) + m) % m;
 }
@@ -571,7 +579,7 @@ const WIKI_CONTEXT: Record<string, WikiContext> = {
 
 type Preview = { index: number; title: string; album: string };
 const serial = (index: number) => String(index + 1).padStart(2, '0');
-const distance = (n: number) => mod(n + N / 2, N) - N / 2;
+const distance = (n: number, size: number) => mod(n + size / 2, size) - size / 2;
 const send = (type: string, index?: number) => window.parent.postMessage({ type, index }, location.origin);
 
 function Sleeve({ album, reveal }: { album: Album; reveal: number }) {
@@ -587,11 +595,10 @@ function Sleeve({ album, reveal }: { album: Album; reveal: number }) {
   );
 }
 
-function Booklet({ index, lang, previews, artist, onTurn, close, switchLanguage }: {
-  artist?: string; onTurn: (direction: number) => void;
-  index: number; lang: StoryLang; previews: Preview[]; close: () => void; switchLanguage: () => void;
+function Booklet({ album, count, index, lang, previews, artist, onTurn, close, switchLanguage }: {
+  album: Album; artist?: string; onTurn: (direction: number) => void;
+  count: number; index: number; lang: StoryLang; previews: Preview[]; close: () => void; switchLanguage: () => void;
 }) {
-  const album = ALBUMS[index];
   const notes = WIKI_CONTEXT[album.hl];
   const paper = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -604,87 +611,127 @@ function Booklet({ index, lang, previews, artist, onTurn, close, switchLanguage 
       initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: reduced ? 1 : .81 }} transition={{ ...transitionConfig, duration: reduced ? 0 : .32 }}>
       <header className="paper-bar">
-        <button onClick={close} autoFocus>← {cn ? '返回唱片堆' : 'Back to records'}</button>
-        <span>CHILL FM / {serial(index)}</span>
+        <button onClick={close} autoFocus>← {cn ? '返回唱片堆' : 'Records'}</button>
+        <nav className="turn-pages">
+          <button aria-label={cn ? '上一张唱片' : 'Previous record'} onClick={() => onTurn(-1)}>‹</button>
+          <span>{serial(index)} / {serial(count - 1)}</span>
+          <button aria-label={cn ? '下一张唱片' : 'Next record'} onClick={() => onTurn(1)}>›</button>
+        </nav>
         <button onClick={switchLanguage}>{cn ? 'EN' : '中文'}</button>
       </header>
       <div ref={paper} className="paper-scroll" tabIndex={0}>
-        <motion.article key={index} initial={reduced ? false : { scale: .82, rotateX: -12, y: 26 }}
-          animate={{ scale: 1, rotateX: 0, y: 0 }} transition={transitionConfig}>
-          <header className="album-head">
-            <motion.div initial={reduced ? false : { x: 18, rotate: -5 }} animate={{ x: 0, rotate: 0 }} transition={transitionConfig}>
+        <motion.article key={index} initial={reduced ? false : { opacity: .3, y: 14 }}
+          animate={{ opacity: 1, y: 0 }} transition={transitionConfig}>
+          <header className="album-head" style={{ backgroundImage: `url(${album.cover})` }}>
+            <motion.div className="sleeve" initial={reduced ? false : { x: 14, rotate: -4 }} animate={{ x: 0, rotate: 0 }} transition={transitionConfig}>
               <Sleeve album={album} reveal={1} />
             </motion.div>
             <div>
-              <p className="catalog">{album.year} &nbsp; / &nbsp; {album.genre}</p>
+              <p className="catalog">{album.genre} &nbsp; / &nbsp; {album.year}</p>
               <h1 id="title">{album.hl}</h1>
+              {album.work && <p className="work">{album.work}</p>}
               <p className="artist">{artist ? (
                 <><button className="artist-link" onClick={() => window.parent.postMessage({ type: 'STACK_ARTIST', artist }, location.origin)}>
                   {artist} ↗
                 </button>{album.artist.slice(artist.length)}</>
               ) : album.artist}</p>
+            </div>
+          </header>
+          <div className="spread">
+            <section className="lead">
+              <h2>{cn ? '唱片手记' : 'Liner notes'}</h2>
+              <p>{album.story[lang][0]}</p>
+            </section>
+            <section className="story">
+              {album.story[lang].slice(1).map(p => <p key={p}>{p}</p>)}
+              {notes && <details>
+                <summary>{cn ? '档案笔记' : 'Archive notes'}</summary>
+                {notes.notes[lang].map(p => <p key={p}>{p}</p>)}
+                <a className="source" href={notes.sourceUrl} target="_blank" rel="noreferrer">{notes.sourceLabel} ↗</a>
+              </details>}
+            </section>
+            <aside>
+              {previews.length > 0 && (
+                <section className="previews">
+                  <h2>{cn ? '回电台试听' : 'Preview on the radio'} <small>30s</small></h2>
+                  {previews.map(track => (
+                    <button key={track.index} aria-label={(cn ? '试听 · ' : 'Preview · ') + track.title}
+                      onClick={() => send('STACK_PREVIEW', track.index)}>
+                      <span aria-hidden>▶</span>{track.title.replace(/ \(feat\. .+\)$/, '')}
+                    </button>
+                  ))}
+                </section>
+              )}
+              {album.credit && <section className="credit">
+                <h2>{cn ? '演出阵容' : 'Performers'}</h2>
+                <p>{album.credit}</p>
+              </section>}
               <a className="album-store" href={album.store} target="_blank" rel="noreferrer"
                 aria-label={cn ? '在 iTunes 查看专辑' : 'View album on iTunes'}>
                 <img src="../itunes-store.svg" alt="Get it on iTunes" />
               </a>
-            </div>
-          </header>
-          {previews.length > 0 && (
-            <div className="previews">
-              <h2>{cn ? '回电台试听' : 'Preview on the radio'}</h2>
-              {previews.map(track => (
-                <button key={track.index} onClick={() => send('STACK_PREVIEW', track.index)}>
-                  <span aria-hidden>▶</span> {track.title} <small>0:30 ↗</small>
-                </button>
-              ))}
-            </div>
-          )}
-          <h2>{cn ? '关于这张唱片' : 'About the record'}</h2>
-          {album.story[lang].map(p => <p key={p}>{p}</p>)}
-          {notes && <>
-            <h2>{cn ? '档案笔记' : 'Archive notes'}</h2>
-            {notes.notes[lang].map(p => <p key={p}>{p}</p>)}
-            <a className="source" href={notes.sourceUrl} target="_blank" rel="noreferrer">{notes.sourceLabel} ↗</a>
-          </>}
-          <nav className="turn-pages">
-            <button onClick={() => onTurn(-1)}>← {cn ? '上一张唱片' : 'Previous record'}</button>
-            <button onClick={() => onTurn(1)}>{cn ? '下一张唱片' : 'Next record'} →</button>
-          </nav>
+            </aside>
+          </div>
         </motion.article>
       </div>
     </motion.section>
   );
 }
 
+const collections: Record<StationId, Album[]> = {
+  jazz: JAZZ_ALBUMS,
+  city: CITY_ALBUMS,
+  classical: Object.values(CLASSICAL_RECORDS).map(record => ({
+    ...record, genre: 'CLASSICAL', bg: '#382818', tc: '#fff',
+  })),
+  rnb: Object.values(RNB_RECORDS).map(record => ({
+    ...record, genre: 'MANDARIN R&B', bg: '#123536', tc: '#fff',
+  })),
+};
+
 export default function App() {
+  const [station, setStation] = useState<StationId>('jazz');
+  return <Stack key={station} station={station} onStation={setStation} />;
+}
+
+function Stack({ station, onStation }: { station: StationId; onStation: (station: StationId) => void }) {
+  const albums = collections[station];
+  const N = albums.length;
   const [lang, setLang] = useState<StoryLang>('en');
   const [dark, setDark] = useState(true);
   const [artists, setArtists] = useState<string[]>([]);
   const [playingAlbum, setPlayingAlbum] = useState<string>();
   const [tracks, setTracks] = useState<Preview[]>([]);
+  const [visible, setVisible] = useState(false);
   const [reading, setReading] = useState(false);
   const [position, setPosition] = useState(0);
   const scrollRef = useRef(0);
   const targetRef = useRef(0);
   const rafRef = useRef<number | null>(null);
+  const wheelStart = useRef(0);
   const wheelTimer = useRef<number | undefined>(undefined);
   const stage = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const cn = lang === 'zh';
   const selected = mod(Math.round(position), N);
-  const album = ALBUMS[selected];
+  const album = albums[selected];
+
+  useEffect(() => {
+    if (visible && window.parent !== window) window.parent.postMessage({ type: 'STACK_POSITION', title: album.hl }, location.origin);
+  }, [album, visible]);
 
   // Keep the continuous stack motion and take the short path across the seam.
   const smoothLoop = useCallback(() => {
-    const delta = distance(targetRef.current - scrollRef.current);
+    const delta = distance(targetRef.current - scrollRef.current, N);
     const settled = Math.abs(delta) < .002 || reduced;
     scrollRef.current = mod(settled ? targetRef.current : scrollRef.current + delta * .13, N);
     setPosition(scrollRef.current);
     rafRef.current = settled ? null : requestAnimationFrame(smoothLoop);
-  }, [reduced]);
+  }, [reduced, N]);
 
   const moveTo = useCallback((target: number, instant = false) => {
     window.clearTimeout(wheelTimer.current);
+    wheelTimer.current = undefined;
     targetRef.current = mod(target, N);
     if (instant) {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
@@ -694,7 +741,7 @@ export default function App() {
     } else if (rafRef.current === null) {
       rafRef.current = requestAnimationFrame(smoothLoop);
     }
-  }, [smoothLoop]);
+  }, [smoothLoop, N]);
   const step = (direction: number) => moveTo(Math.round(targetRef.current) + direction);
   const read = () => {
     moveTo(selected, true);
@@ -713,13 +760,19 @@ export default function App() {
     const sync = (event: MessageEvent) => {
       if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'STACK_SYNC') return;
       const data = event.data;
+      // Remount just the stack and request a fresh sync. The iframe stays loaded.
+      if (isStation(data.station) && data.station !== station) {
+        onStation(data.station);
+        return;
+      }
       setLang(data.lang === 'CN' ? 'zh' : 'en');
       setDark(data.dark);
+      setVisible(data.visible);
       setTracks(data.tracks);
       setArtists(data.artists ?? []);
       setPlayingAlbum(data.playingAlbum);
       if (data.visible && !open) {
-        const index = ALBUMS.findIndex(record => record.hl === data.album);
+        const index = albums.findIndex(record => record.hl === data.album);
         moveTo(index < 0 ? Math.round(scrollRef.current) : index, true);
         setReading(false);
         stage.current?.focus({ preventScroll: true });
@@ -735,12 +788,16 @@ export default function App() {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     };
-  }, [moveTo]);
+  }, [moveTo, station, onStation, albums]);
 
   const handleKey = useEffectEvent((e: KeyboardEvent) => {
     if (e.altKey || e.metaKey || e.ctrlKey) return;
     if (reading) {
       if (e.key === 'Escape') close();
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        moveTo(selected + (e.key === 'ArrowRight' ? 1 : -1), true);
+      }
       return;
     }
     if (e.key.startsWith('Arrow')) stage.current?.focus({ preventScroll: true });
@@ -770,26 +827,32 @@ export default function App() {
     e.currentTarget.setPointerCapture(e.pointerId);
     moveTo(gesture.start + dy / 94, true);
   };
+  const snapToRecord = (start: number) => {
+    // Unwrap the target before snapping so the last/first boundary works in both directions.
+    const origin = Math.round(start);
+    moveTo(snapRecord(origin + distance(targetRef.current - origin, N), origin));
+  };
   const settle = () => {
-    if (drag.current?.moved) moveTo(Math.round(targetRef.current));
+    if (drag.current?.moved) snapToRecord(drag.current.start);
     drag.current = null;
   };
   const hint = cn ? '上下滑动选片 · 点击封面阅读' : 'Scroll to browse · Tap the cover to read';
 
   return (
-    <div id="wrap" data-theme={dark ? 'dark' : 'light'}>
-      <header className="masthead"><b>CHILL FM</b><span>{cn ? '唱片馆' : 'RECORD ARCHIVE'}</span></header>
+    <div id="wrap" data-station={station} data-theme={dark ? 'dark' : 'light'}>
+      <header className="masthead"><b>CHILL FM</b><span>FM {presets[station].frequency} · {presets[station].name.toUpperCase()}</span></header>
       <div className="collection" inert={reading}
         onWheel={e => {
           if (e.ctrlKey || !e.deltaY) return;
+          if (wheelTimer.current === undefined) wheelStart.current = targetRef.current;
           const change = e.deltaY * (e.deltaMode === 0 ? 1 / 145 : .32);
           moveTo(targetRef.current + Math.max(-1, Math.min(change, 1)));
-          wheelTimer.current = window.setTimeout(() => moveTo(Math.round(targetRef.current)), 105);
+          wheelTimer.current = window.setTimeout(() => snapToRecord(wheelStart.current), 80);
         }}
         onPointerDown={begin} onPointerMove={slide} onPointerCancel={settle} onPointerUp={settle}>
         <div id="stage" ref={stage} tabIndex={-1} role="group" aria-label={hint}>
-          {ALBUMS.map((record, i) => {
-            const offset = distance(i - position);
+          {albums.map((record, i) => {
+            const offset = distance(i - position, N);
             const d = Math.abs(offset);
             if (d >= 4) return null;
             const focus = Math.max(0, 1 - d);
@@ -833,7 +896,7 @@ export default function App() {
       <AnimatePresence>
         {reading && <>
           <motion.div className="shade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={close} />
-          <Booklet artist={artists.find(name => album.artist === name || album.artist.startsWith(name + ' ft. ') || album.artist.startsWith(name + ', '))}
+          <Booklet count={N} album={album} artist={artists.find(name => album.artist === name || album.artist.startsWith(name + ' ft. ') || album.artist.startsWith(name + ', '))}
             onTurn={direction => moveTo(selected + direction, true)}
             index={selected} lang={lang} previews={tracks.filter(track => track.album === album.hl)}
             close={close} switchLanguage={() => {

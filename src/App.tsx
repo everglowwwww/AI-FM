@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState, useEffect, useEffectEvent, useRef, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, type CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Play, Pause, SkipBack, SkipForward, ArrowRight, ArrowUpRight, ChevronDown, ChevronUp, Moon, Sun, Volume2, VolumeX } from 'lucide-react';
 import { ArtistPanel } from './components/ArtistPanel';
@@ -13,17 +13,18 @@ import { OfficialListeningLink } from './components/OfficialListeningLink';
 import { ListeningOptions } from './components/ListeningOptions';
 import { FavoriteButton } from './components/FavoriteButton';
 import { MusicGalleryItem } from './components/gallery/MusicGalleryItem';
-import { ARTISTS, TRACKS } from './data/musicLibrary';
+import { library, stations, type StationId } from './data/stations';
+import { Tuner } from './components/Tuner';
 import { drawMatrixText, SEG } from './lib/dotMatrix';
+import { useRecordScroll } from './lib/useRecordScroll';
 import { useRadioPlayer } from './lib/useRadioPlayer';
-import { useFavorites } from './lib/useFavorites';
+import { isStation } from './data/frequencies';
+import { RECORDS } from './data/records';
+import { trackKey, useFavorites } from './lib/useFavorites';
 import type { ArtistProfile } from './types/music';
 import { formatTime } from './utils/time';
 
 const sliderStyle = (ratio: number) => ({ '--fill': `${ratio * 100}%` } as CSSProperties);
-
-// End caps keep both neighboring covers visible at the ends of the queue.
-const sleeves = [TRACKS[TRACKS.length - 1], ...TRACKS, TRACKS[0]];
 
 const themeKey = 'chill-fm.theme.v1';
 
@@ -38,7 +39,15 @@ function initialDarkMode() {
 export default function App() {
   const [hasLaunched, setHasLaunched] = useState(false);
   const [screenIndex, setScreenIndex] = useState<0 | 1>(0);
-  const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
+  const [station, setStation] = useState<StationId>(() => {
+    const id = new URLSearchParams(location.search).get('station');
+    return isStation(id) ? id : 'jazz';
+  });
+  const [lastTrack, setLastTrack] = useState<Record<StationId, number>>({ jazz: 0, city: 0, classical: 0, rnb: 0 });
+  const lastRecord = useRef<Partial<Record<StationId, string>>>({});
+  const { tracks, artists } = stations[station];
+  const currentTrackIndex = lastTrack[station];
+  const sleeves = [tracks[tracks.length - 1], ...tracks, tracks[0]];
   const [view, setView] = useState<'queue' | 'favorites' | 'story'>('queue');
   const [volumeOpen, setVolumeOpen] = useState(false);
   const [archiveTitle, setArchiveTitle] = useState<string>();
@@ -56,15 +65,15 @@ export default function App() {
   const [lang, setLang] = useState<'EN' | 'CN'>(() => navigator.language.startsWith('zh') ? 'CN' : 'EN');
   const [selectedArtist, setSelectedArtist] = useState<ArtistProfile | null>(null);
   
-  const galleryRef = useRef<HTMLDivElement>(null);
   const queueRef = useRef<HTMLDivElement>(null);
   const receiverRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const coverImageRef = useRef<HTMLImageElement | null>(null);
-  const currentTrack = TRACKS[currentTrackIndex];
+  const currentTrack = tracks[currentTrackIndex];
   const [songTitle, guests] = currentTrack.title.split(/\s*\(feat\. (.+)\)$/);
-  const isFavorite = favorites.includes(currentTrack.neteaseSongId);
-  const toggleCurrent = () => toggle(currentTrack.neteaseSongId);
+  const record = currentTrack.archiveTitle && RECORDS[currentTrack.archiveTitle];
+  const isFavorite = favorites.includes(trackKey(currentTrack));
+  const toggleCurrent = () => toggle(trackKey(currentTrack));
   const player = useRadioPlayer(currentTrack);
   const { currentTime, currentDuration, volume, status } = player;
   const isPlaying = status === 'playing';
@@ -77,12 +86,22 @@ export default function App() {
     ended: cn ? '试听结束' : 'END OF PREVIEW',
     failed: cn ? '重试试听' : 'RETRY',
   }[status];
-  const selectTrack = (index: number) => {
-    setCurrentTrackIndex(index);
-    player.play(TRACKS[index]);
+  const selectTrack = (index: number, target = station) => {
+    if (target !== station) setStation(target);
+    if (index !== lastTrack[target]) delete lastRecord.current[target];
+    setLastTrack(prev => ({ ...prev, [target]: index }));
+    player.play(stations[target].tracks[index], target !== station);
   };
-  const handleNext = () => selectTrack((currentTrackIndex + 1) % TRACKS.length);
-  const handlePrev = () => selectTrack((currentTrackIndex + TRACKS.length - 1) % TRACKS.length);
+  const tune = (target: StationId) => {
+    if (target === station) return;
+    setView('queue');
+    setVolumeOpen(false);
+    setStation(target);
+    if (canPause) player.play(stations[target].tracks[lastTrack[target]], true);
+    else player.clear();
+  };
+  const handleNext = () => selectTrack((currentTrackIndex + 1) % tracks.length);
+  const handlePrev = () => selectTrack((currentTrackIndex + tracks.length - 1) % tracks.length);
   const togglePlayback = () => {
     if (canPause) player.pause();
     else player.play(currentTrack);
@@ -101,8 +120,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (hasLaunched) window.history.replaceState(null, '', screenIndex === 1 ? '#stack' : '#home');
-  }, [screenIndex, hasLaunched]);
+    if (!hasLaunched) return;
+    const url = new URL(location.href);
+    if (station !== 'jazz') url.searchParams.set('station', station);
+    else url.searchParams.delete('station');
+    url.hash = screenIndex === 1 ? 'stack' : 'home';
+    window.history.replaceState(null, '', url);
+  }, [screenIndex, hasLaunched, station]);
 
   useEffect(() => {
     document.documentElement.lang = cn ? 'zh-CN' : 'en';
@@ -165,43 +189,11 @@ export default function App() {
     const observer = new ResizeObserver(revealTrack);
     observer.observe(queue);
     return () => observer.disconnect();
-  }, [currentTrackIndex, view, isMinimized, favorites]);
+  }, [currentTrackIndex, station, view, isMinimized, favorites]);
 
-  // Only settle on one track after scrolling. Do not load every intermediate song.
-  const selectFromScroll = useEffectEvent(selectTrack);
-  useEffect(() => {
-    const container = galleryRef.current;
-    if (!container || !hasLaunched) return;
-    const covers = Array.from(container.querySelectorAll('button'));
-    const horizontal = () => covers[0].offsetLeft !== covers[1].offsetLeft;
-    const position = (button: HTMLElement) => horizontal()
-      ? button.offsetLeft + (button.offsetWidth - container.clientWidth) / 2
-      : button.offsetTop + (button.offsetHeight - container.clientHeight) / 2;
-    const centerCover = () => {
-      const offset = position(covers[currentTrackIndex + 1]);
-      container.scrollTo(horizontal() ? { left: offset, top: 0 } : { top: offset, left: 0 });
-    };
-    centerCover();
-    const observer = new ResizeObserver(centerCover);
-    observer.observe(container);
-    let timer: number;
-    const onScroll = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        const scroll = horizontal() ? container.scrollLeft : container.scrollTop;
-        const distance = (index: number) => Math.abs(position(covers[index]) - scroll);
-        const nearest = covers.reduce((best, _, i) => distance(i) < distance(best) ? i : best, 0);
-        const index = (nearest + TRACKS.length - 1) % TRACKS.length;
-        if (index !== currentTrackIndex) selectFromScroll(index);
-      }, 180);
-    };
-    container.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
-      container.removeEventListener('scroll', onScroll);
-    };
-  }, [hasLaunched, currentTrackIndex]);
+  const gallery = useRecordScroll(
+    currentTrackIndex, tracks.length, station, hasLaunched && screenIndex === 0, selectTrack
+  );
 
   // Load Cover Image for Canvas (Fallback/Initial)
   useEffect(() => {
@@ -219,6 +211,7 @@ export default function App() {
 
     let animationFrameId: number;
     let waveOffset = 0;
+    const led = stations[station].led;
 
     const draw = () => {
       const cv = canvasRef.current;
@@ -240,7 +233,7 @@ export default function App() {
       if (coverImageRef.current) {
         ctx.save();
         // Subtle Border for the art
-        ctx.strokeStyle = '#D64550';
+        ctx.strokeStyle = led;
         ctx.lineWidth = 1;
         ctx.strokeRect(PADDING, (cv.height - ART_SIZE) / 2 - 5, ART_SIZE, ART_SIZE);
         
@@ -265,7 +258,7 @@ export default function App() {
       // Draw Title "CHILL"
       const titleDotSize = 1.5;
       const titleGap = 1;
-      drawMatrixText(ctx, "CHILL FM", RIGHT_CONTENT_X, 12, titleDotSize, titleGap, '#D64550');
+      drawMatrixText(ctx, "CHILL FM", RIGHT_CONTENT_X, 12, titleDotSize, titleGap, led);
 
       // Draw Time (Shifted Right)
       const timeOffY = 28; 
@@ -312,7 +305,7 @@ export default function App() {
 
         for (let i = 0; i < 35; i++) {
           const height = Math.abs(Math.sin(waveOffset + i * 0.2)) * 12 + 2;
-          ctx.fillStyle = i % 2 === 0 ? '#D64550' : 'rgba(214, 69, 80, 0.3)';
+          ctx.fillStyle = i % 2 === 0 ? led : led + '55';
           ctx.fillRect(waveX + i * (barWidth + barGap), waveY + (14 - height) / 2, barWidth, height);
         }
       }
@@ -322,7 +315,7 @@ export default function App() {
 
     draw();
     return () => cancelAnimationFrame(animationFrameId);
-  }, [hasLaunched, isDarkMode, isPlaying, lang]);
+  }, [hasLaunched, isPlaying, station]);
 
   const now = new Date();
   const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -331,13 +324,13 @@ export default function App() {
   return (
     <div
       className={`relative h-dvh w-full overflow-hidden ${isDarkMode ? 'bg-black' : 'bg-bg'}`}>
-      <IntroOverlay dark={isDarkMode} hasLaunched={hasLaunched} lang={lang} onLaunch={handleLaunch} />
+      <IntroOverlay station={station} dark={isDarkMode} hasLaunched={hasLaunched} lang={lang} onLaunch={handleLaunch} />
       <div
         className={`radio-layer absolute inset-0 z-10 overflow-y-auto no-scrollbar transition-opacity duration-500 ${screenIndex === 0 ? 'opacity-100' : 'opacity-0'}`}
         inert={!hasLaunched || screenIndex !== 0}
         aria-hidden={!hasLaunched || screenIndex !== 0}
       >
-    <div className={`radio-scene ${isDarkMode ? 'night' : ''}`}>
+    <div data-station={station} className={`radio-scene ${isDarkMode ? 'night' : ''}`}>
       <div className="radio-layout">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
@@ -348,7 +341,7 @@ export default function App() {
         <div className="receiver">
           <div className="screen-container dial">
             <div className="screen-glow" />
-            <canvas ref={canvasRef} width="300" height="96" aria-hidden />
+            <canvas key={station} ref={canvasRef} width="300" height="96" aria-hidden />
             <div className="dial-settings">
               <button type="button" onClick={() => setLang(cn ? 'EN' : 'CN')}
                 aria-label="EN CN" title="Switch Language / 切换语言">
@@ -366,7 +359,9 @@ export default function App() {
                 {isDarkMode ? <Sun size={14} /> : <Moon size={14} />}
               </button>
               <span>{days[now.getDay()]} — {now.getDate()} {months[now.getMonth()]}</span>
+              <b aria-live="polite">FM {stations[station].frequency}</b>
             </div>
+            <Tuner station={station} cn={cn} onTune={tune} />
           </div>
 
           <AnimatePresence initial={false}>
@@ -378,7 +373,7 @@ export default function App() {
                   <div className="current-song">
                     <div>
                       <h1>{songTitle}</h1>
-                      <button type="button" onClick={() => setSelectedArtist(ARTISTS[currentTrack.artist])}>
+                      <button type="button" onClick={() => setSelectedArtist(artists[currentTrack.artist])}>
                         {currentTrack.artist}{guests && ` feat. ${guests}`} <ArrowUpRight size={12} aria-hidden />
                       </button>
                     </div>
@@ -416,18 +411,18 @@ export default function App() {
                     </div>
                   </div>
                   <div className="timeline">
-                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(status === 'ended' ? Math.round(currentTime) : currentTime)}</span>
                     <input type="range" className="radio-slider" aria-label={cn ? '播放进度' : 'Seek'}
                       disabled={!currentDuration || status === 'failed'}
                       min="0" max={currentDuration} step="0.1" value={Math.min(currentTime, currentDuration)}
                       style={sliderStyle(currentDuration ? currentTime / currentDuration : 0)}
                       onChange={event => player.seek(event.target.valueAsNumber)} />
-                    <span>{currentDuration ? formatTime(currentDuration) : '–:––'}</span>
+                    <span>{currentDuration ? formatTime(Math.round(currentDuration)) : '–:––'}</span>
                   </div>
                 </div>
                 <div className="library-switch">
                   <button aria-pressed={view === 'queue'} onClick={() => setView('queue')}>
-                    {cn ? '播放列表' : 'Playlist'} <span>{TRACKS.length}</span>
+                    {cn ? '播放列表' : 'Playlist'} <span>{tracks.length}</span>
                   </button>
                   <button aria-pressed={view === 'favorites'} onClick={() => setView('favorites')}>
                     {cn ? '我的收藏' : 'Favorites'} <span>{favorites.length}</span>
@@ -438,31 +433,34 @@ export default function App() {
                 </div>
                 {sessionOnly && <p className="px-4 text-[11px]">{cn ? '收藏仅本次访问有效' : 'Favorites saved for this session only'}</p>}
                 {view === 'story' ? (
-                  <article key={currentTrack.neteaseSongId} className="radio-queue song-notes custom-scrollbar">
+                  <article key={trackKey(currentTrack)} className="radio-queue song-notes custom-scrollbar">
                     <h2>{currentTrack.album}</h2>
                     <p>{cn ? currentTrack.storyCn : currentTrack.story}</p>
-                    <button type="button" onClick={() => setSelectedArtist(ARTISTS[currentTrack.artist])}>
+                    {record && 'credit' in record && <p>{record.credit}</p>}
+                    <button type="button" onClick={() => setSelectedArtist(artists[currentTrack.artist])}>
                       {cn ? '认识' : 'About'} {currentTrack.artist} <ArrowUpRight size={14} />
                     </button>
                     <OfficialListeningLink track={currentTrack} lang={lang} onOpen={player.pause} />
                   </article>
                 ) : (
-                  <div ref={queueRef} key={view} className="radio-queue custom-scrollbar">
+                  <div ref={queueRef} key={view + station} className="radio-queue custom-scrollbar">
                     {view === 'favorites' && !favorites.length && (
                       <p className="empty-queue">{cn ? '点按歌曲旁的爱心，将歌曲收藏到这里。' : 'Tap the heart beside a song to save it here.'}</p>
                     )}
-                    {TRACKS.map((track, i) => {
-                      const saved = favorites.includes(track.neteaseSongId);
+                    {library.map(({ track, index: i, station: source }) => {
+                      if (view === 'queue' && station !== source) return null;
+                      const active = source === station && i === currentTrackIndex;
+                      const saved = favorites.includes(trackKey(track));
                       if (view === 'favorites' && !saved) return null;
                       return (
-                        <div key={track.neteaseSongId} className={`queue-item ${i === currentTrackIndex ? 'selected' : ''}`}>
-                          <button aria-current={i === currentTrackIndex} onClick={() => selectTrack(i)}>
-                            {i === currentTrackIndex && isPlaying ? (
+                        <div key={trackKey(track)} className={`queue-item ${active ? 'selected' : ''}`}>
+                          <button aria-current={active} onClick={() => selectTrack(i, source)}>
+                            {active && isPlaying ? (
                               <span className="eq-meter" aria-hidden><i /><i /><i /><i /></span>
                             ) : <span>{String(i + 1).padStart(2, '0')}</span>}
-                            <span className="queue-title"><strong>{track.title}</strong><small>{track.artist}</small></span>
+                            <span className="queue-title"><strong>{track.title}</strong><small>{track.artist}{view === 'favorites' && ` · FM ${stations[source].frequency}`}</small></span>
                           </button>
-                          <FavoriteButton active={saved} lang={lang} onToggle={() => toggle(track.neteaseSongId)} title={track.title} />
+                          <FavoriteButton active={saved} lang={lang} onToggle={() => toggle(trackKey(track))} title={track.title} />
                         </div>
                       );
                     })}
@@ -471,10 +469,10 @@ export default function App() {
               </motion.div>
             )}
           </AnimatePresence>
-        <button type="button" onClick={() => goToStackScreen(currentTrack.archiveTitle)} className="archive-entry">
+        <button type="button" onClick={() => goToStackScreen(lastRecord.current[station] ?? currentTrack.archiveTitle)} className="archive-entry">
           <span className="archive-sleeves" aria-hidden="true">
-            {[TRACKS[0], TRACKS[7], TRACKS[1]].map(track => (
-              <img key={track.neteaseSongId} src={track.cover} alt="" referrerPolicy="no-referrer" />
+            {[tracks[0], tracks[Math.min(7, tracks.length - 1)], tracks[1]].map(track => (
+              <img key={trackKey(track)} src={track.cover} alt="" referrerPolicy="no-referrer" />
             ))}
           </span>
           <span className="text-[15px] font-semibold tracking-wide">{cn ? '进入 3D 唱片馆' : 'Explore 3D Albums'}</span>
@@ -490,21 +488,21 @@ export default function App() {
           transition={{ duration: 0.65, delay: 0.12 }}
           className="record-wall"
         >
-          <div ref={galleryRef} className="record-scroll no-scrollbar"
+          <div key={station} ref={gallery.ref} className="record-scroll no-scrollbar"
             role="group" aria-label={cn ? '浏览唱片' : 'Browse records'}>
             {sleeves.map((track, slot) => (
-              <MusicGalleryItem key={slot} track={track} cn={cn} playing={isPlaying}
-                active={slot === currentTrackIndex + 1}
+              <MusicGalleryItem key={slot} track={track} cn={cn} playing={isPlaying && slot === currentTrackIndex + 1}
+                active={slot === gallery.centered}
                 onClick={() => slot === currentTrackIndex + 1
                   ? openRecord()
-                  : selectTrack((slot + TRACKS.length - 1) % TRACKS.length)} />
+                  : selectTrack((slot + tracks.length - 1) % tracks.length)} />
             ))}
           </div>
         </motion.div>
     </div> {/* --- End of Main Content Layout --- */}
 
       {selectedArtist && (
-        <ArtistPanel artist={selectedArtist} cn={cn} status={status} index={currentTrackIndex} elapsed={currentTime}
+        <ArtistPanel tracks={tracks} artist={selectedArtist} cn={cn} status={status} index={currentTrackIndex} elapsed={currentTime}
           onTrack={i => {
             if (i === currentTrackIndex && canPause) player.pause();
             else previewFromArchive(i);
@@ -521,10 +519,11 @@ export default function App() {
         aria-hidden={!hasLaunched || screenIndex !== 1}
       >
         {hasLaunched && (
-          <StackScreen playingAlbum={isPlaying ? currentTrack.archiveTitle : undefined}
+          <StackScreen station={station} onPosition={title => { lastRecord.current[station] = title; }}
+            playingAlbum={isPlaying ? currentTrack.archiveTitle : undefined}
             onArtist={name => {
               goToHomeScreen();
-              setSelectedArtist(ARTISTS[name]);
+              setSelectedArtist(artists[name]);
             }}
             album={archiveTitle} lang={lang} dark={isDarkMode} visible={screenIndex === 1}
             onTheme={toggleTheme} onLanguage={setLang} onBack={goToHomeScreen}

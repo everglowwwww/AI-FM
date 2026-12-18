@@ -1,3 +1,6 @@
+import { CITY_RECORDS } from './cityRecords.ts';
+import { CLASSICAL_RECORDS, RNB_RECORDS } from './additionalRecords.ts';
+
 // Covers and titles shared by the radio and the 3D workspace.
 export const RECORDS = {
   "Modal Soul": {
@@ -60,6 +63,9 @@ export const RECORDS = {
     hl: "Illmatic", artist: "Nas", year: "1994",
     cover: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/b9/eb/cc/b9ebccbc-5ba4-2cdb-5332-b065739abd9a/886444567619.jpg/600x600bb.jpg",
   },
+  ...CITY_RECORDS,
+  ...CLASSICAL_RECORDS,
+  ...RNB_RECORDS,
 } as const;
 
 export type RecordTitle = keyof typeof RECORDS;

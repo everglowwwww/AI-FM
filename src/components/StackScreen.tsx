@@ -1,11 +1,10 @@
 import { useEffect, useEffectEvent, useRef } from 'react';
 import { ArrowLeft, Moon, Sun } from 'lucide-react';
-import { ARTISTS, TRACKS } from '../data/musicLibrary';
-
-const tracks = TRACKS.map(({ archiveTitle, title }, index) => ({ album: archiveTitle, title, index }))
-  .filter(track => track.album);
+import { stations, type StationId } from '../data/stations';
 
 type StackScreenProps = {
+  station: StationId;
+  onPosition: (title: string) => void;
   lang: 'EN' | 'CN';
   album?: string;
   playingAlbum?: string;
@@ -18,16 +17,19 @@ type StackScreenProps = {
   onPreview: (index: number) => void;
 };
 
-export const StackScreen = ({ lang, album, playingAlbum, onArtist, visible, dark, onTheme, onLanguage, onBack, onPreview }: StackScreenProps) => {
+export const StackScreen = ({ station, onPosition, lang, album, playingAlbum, onArtist, visible, dark, onTheme, onLanguage, onBack, onPreview }: StackScreenProps) => {
+  const { tracks: queue, artists } = stations[station];
+  const tracks = queue.map(({ archiveTitle, title }, index) => ({ album: archiveTitle, title, index }))
+    .filter(track => track.album);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const cn = lang === 'CN';
   const themeLabel = dark ? (cn ? '浅色模式' : 'Light mode') : (cn ? '深色模式' : 'Dark mode');
 
   const syncStack = () => {
     const frame = iframeRef.current;
-    frame?.contentWindow?.postMessage({ type: 'STACK_SYNC', dark, lang, visible, album, playingAlbum, tracks, artists: Object.keys(ARTISTS) }, location.origin);
+    frame?.contentWindow?.postMessage({ type: 'STACK_SYNC', station, dark, lang, visible, album, playingAlbum, tracks, artists: Object.keys(artists) }, location.origin);
   };
-  useEffect(syncStack, [dark, lang, album, playingAlbum, visible]);
+  useEffect(syncStack, [station, dark, lang, album, playingAlbum, visible]);
   useEffect(() => {
     if (visible) iframeRef.current?.focus({ preventScroll: true });
   }, [visible]);
@@ -37,7 +39,8 @@ export const StackScreen = ({ lang, album, playingAlbum, onArtist, visible, dark
     const message = event.data;
     if (message?.type === 'STACK_READY') syncStack();
     if (!visible) return;
-    if (message?.type === 'STACK_ARTIST' && Object.hasOwn(ARTISTS, message.artist)) onArtist(message.artist);
+    if (message?.type === 'STACK_POSITION' && typeof message.title === 'string') onPosition(message.title);
+    if (message?.type === 'STACK_ARTIST' && Object.hasOwn(artists, message.artist)) onArtist(message.artist);
     if (message?.type === 'STACK_LANG') onLanguage(cn ? 'EN' : 'CN');
     if (message?.type === 'STACK_PREVIEW' && tracks.some(t => t.index === message.index)) onPreview(message.index);
   });

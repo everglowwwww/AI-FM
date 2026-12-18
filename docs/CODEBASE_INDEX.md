@@ -1,16 +1,20 @@
 # Codebase Index
 
 - `src/App.tsx`: Main Chill FM shell, playback state, canvas visualizer, gallery coordination, queue, story, and artist panel.
+- `src/lib/useRecordScroll.ts` tracks the centered sleeve and commits a single preview after scrolling settles. `src/lib/recordSnap.ts` shares the short-step threshold with the 3D stack.
 - `src/lib/useRadioPlayer.ts`: Shared HTML audio controls, preview events, timeout and retry.
 - `src/components/ListeningOptions.tsx`: iTunes Store badge and credit below the receiver.
 - `src/lib/useFavorites.ts` and `src/components/FavoriteButton.tsx`: Local favorites and shared controls.
 - `src/components/IntroOverlay.tsx`: Centered radio launch overlay.
 - `src/components/ArtistPanel.tsx`: Bilingual artist dialog with radio previews and links to related records.
-- `src/data/records.ts`: Shared titles, artist credits, years and artwork for all 15 records.
+- `src/data/records.ts`: Shared titles, artist credits, years and artwork for all four stations.
 - `src/components/OfficialListeningLink.tsx`: Bilingual official NetEase song-page link in the radio; pauses in-app playback when opened.
 - `src/components/StackScreen.tsx`: Second-screen iframe wrapper for `3d-album-stack`, with return navigation and theme toggle.
 - `src/components/gallery/MusicGalleryItem.tsx`: Sleeve, vinyl and album caption. Responsive sizing and scroll direction are in `src/index.css`.
-- `src/data/musicLibrary.ts`: Local track and artist catalog.
+- `src/data/stations.ts`, `src/data/frequencies.ts` and `src/components/Tuner.tsx` define the channel presets, shared favorites catalog and pointer or keyboard tuning.
+- `src/data/musicLibrary.ts` holds the original Jazz Hip-Hop catalog.
+- `src/data/cityPop.ts` and `src/data/cityRecords.ts` hold the Japanese store previews, artist profiles and bilingual City Pop booklets.
+- `src/data/selections.ts` and `src/data/additionalRecords.ts` hold classical and Mandarin R&B selections, bilingual artist profiles, performance credits and booklets.
 - `src/lib/dotMatrix.ts`: Dot-matrix segment map and canvas text drawing helper.
 - `src/types/music.ts`: Shared music-related types.
 - `src/utils/time.ts`: Time formatting helper.

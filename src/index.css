@@ -222,7 +222,7 @@ button:enabled {
 .night .receiver { box-shadow: 0 20px 56px #0009; }
 .dial {
   overflow: clip;
-  height: 144px;
+  height: 197px;
   padding: 12px var(--inset) 4px;
   color: #fcf6ed;
   font-family: var(--font-mono);
@@ -259,7 +259,7 @@ button:enabled {
   z-index: 3;
   justify-content: space-between;
   align-items: center;
-  bottom: 3px;
+  bottom: 53px;
   inset-inline: var(--inset);
   color: #c5b7b3;
   font-size: 10px;
@@ -417,7 +417,7 @@ button:enabled {
   padding-block: calc((var(--extent) - var(--pitch)) / 2);
   overflow-x: hidden;
   overflow-y: auto;
-  scroll-snap-type: y mandatory;
+  overflow-anchor: none;
   overscroll-behavior: contain;
   mask-image: linear-gradient(transparent, black 8%, black 92%, transparent);
 }
@@ -526,14 +526,13 @@ button:enabled {
 @media (min-height: 770px) {
   .radio-scene { --queue-height: 204px; }
 }
-@media (max-height: 700px), (max-width: 785px) {
+@media (max-height: 730px), (max-width: 785px) {
   .radio-scene { --queue-height: 153px; --inset: 19px; }
-  .radio-layout { padding-block: 12px; }
+  .radio-layout { padding-block: 10px; }
   .record-caption { top: calc(100% + 15px); }
-  .dial { height: 124px; padding-top: 5px; }
+  .dial { height: 177px; padding-top: 5px; }
   .dial canvas { width: min(91%, 284px); }
   .dial-settings { top: 13px; }
-  .dial-base { bottom: 0; }
   .radio-controls { padding-block: 10px; }
   .transport { margin-block: 5px; }
   .transport-keys .play-key { width: 48px; height: 48px; }
@@ -549,7 +548,7 @@ button:enabled {
   .radio-layout { flex-direction: column-reverse; gap: 8px; padding-inline: 0; }
   .receiver-unit { width: min(408px, 100% - 26px); border-radius: 24px; }
   .record-wall {
-    --cover: clamp(95px, min(100dvh - 622px, 39vw), 162px);
+    --cover: clamp(88px, min(100dvh - 665px, 39vw), 162px);
     --pitch: calc(var(--cover) * 1.12);
     width: min(100%, 525px);
   }
@@ -584,18 +583,18 @@ button:enabled {
 @media (max-width: 785px) and (max-height: 756px) {
   .radio-scene { --queue-height: 96px; }
 }
-@media (max-width: 785px) and (max-height: 670px) {
-  .record-wall { --cover: 80px; }
+@media (max-width: 785px) and (max-height: 730px) {
+  .record-wall { --cover: 74px; }
   .record-scroll { height: 98px; }
   .record-wall { --pitch: calc(var(--cover) * 1.32); }
-  .radio-layout { gap: 2px; padding-block: 6px; }
+  .radio-layout { gap: 2px; padding-block: 5px; }
 }
-@media (max-width: 785px) and (max-height: 590px) {
+@media (max-width: 785px) and (max-height: 655px) {
   .radio-scene { --queue-height: 48px; }
-  .record-wall { --cover: 66px; }
-  .record-scroll { height: 80px; }
-  .dial { height: 110px; }
-  .dial canvas { max-width: 242px; }
+  .record-wall { --cover: 64px; }
+  .record-scroll { height: 76px; }
+  .dial { height: 158px; }
+  .dial canvas { max-width: 225px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vinyl > span, .eq-meter i { animation: none; }
@@ -772,3 +771,121 @@ button:enabled {
   .artist-panel, .radio-body { animation: none; }
   .radio-body, .knob::before { transition: none; }
 }
+
+/* Presets and the moving needle share the receiver's glass. */
+.radio-scene { --led: #ff838a; }
+.dial-base b { color: var(--led); font-size: 10px; letter-spacing: .06em; }
+.tuner {
+  position: absolute; inset: auto calc(var(--inset) - 9px) 3px; z-index: 3;
+  display: flex; align-items: center; user-select: none; color: #dfcfc9;
+}
+.tuner > button { width: 32px; height: 44px; display: grid; place-items: center; }
+.tuner button:hover { color: white; }
+.fm-band { flex: 1; min-width: 0; }
+.presets { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.presets button {
+  height: 28px; font-size: 10px; line-height: 13px; letter-spacing: .01em;
+  white-space: nowrap; color: #c4b7b5; transition: color .35s;
+}
+.presets b { display: block; font-weight: 600; font-size: 11px; }
+.presets button[aria-pressed=true] { color: var(--led); text-shadow: 0 0 9px currentColor; }
+.fm-scale { position: relative; height: 24px; cursor: ew-resize; touch-action: none; }
+.fm-scale::before {
+  content: ""; position: absolute; inset: 4px 0 7px; opacity: .85;
+  background: repeating-linear-gradient(to right, #e9d6ca 0 1px, transparent 1px calc(100% / 8)),
+    repeating-linear-gradient(to right, #aa9793 0 1px, transparent 1px calc(100% / 80)) left bottom / 100% 48% no-repeat;
+  border-right: 1px solid #e9d6ca;
+}
+.fm-scale i {
+  position: absolute; top: 0; bottom: 5px; width: 2px; margin-left: -1px;
+  color: var(--led); background: currentColor; box-shadow: 0 0 7px currentColor;
+  transition: left .62s cubic-bezier(.2,.75,.25,1.12); pointer-events: none;
+}
+.fm-scale i::before {
+  content: ""; position: absolute; inset: 0 auto auto -3px;
+  border-inline: 4px solid transparent; border-top: 5px solid;
+}
+.tuner :focus-visible { outline: 1px solid var(--led); outline-offset: 1px; }
+.radio-layer .radio-scene { isolation: isolate; position: relative; }
+.intro[data-station] { isolation: isolate; }
+.intro[data-station=jazz] .ticks::after { left: 9%; }
+.intro[data-station=city] .ticks::after { left: 25%; }
+.radio-scene[data-station]::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0;
+  background: radial-gradient(ellipse at 48% 25%, #fdf4f3, #e6deef 65%, #d0cfe4);
+  transition: opacity .75s; pointer-events: none;
+}
+.night[data-station]::before {
+  background: radial-gradient(ellipse at 38% 32%, #49243f, transparent 55%),
+    radial-gradient(ellipse at 75% 60%, #202748, #12111e 70%, #100d17);
+}
+.radio-scene[data-station=city]::before { opacity: 1; }
+[data-station=city] {
+  --led: #ff8bc0; --red: #a52a62; --selected: #fbe6ef; --shell: #fcf8f6;
+  --color-accent: #d44580;
+}
+.night[data-station=city] {
+  --shell: #262334; --ink: #fff5fb; --secondary: #cbbfd2; --red: #ff91bc;
+  --key: #42374c; --selected: #492c46; --hairline: #494054; --rim: #574659;
+  --color-accent: #f16b9f;
+}
+[data-station=city] .screen-container { background: #0e081c; box-shadow: inset 0 0 40px #8b4bea28; }
+[data-station=city] .screen-glow { background: radial-gradient(circle, #da55ad1c, transparent 70%); }
+[data-station=city] .dial-settings .lit { color: var(--led); }
+[data-station=city] .archive-entry { background: linear-gradient(105deg, #812e60, #ac376c 68%, #922e60); }
+[data-station=city] .play-key {
+  background: linear-gradient(#f56b9e, #bf346e); border-color: #b53267;
+  box-shadow: inset 0 1px 1px #fff6, 0 2px 0 #87204d, 0 5px 10px #bb357030;
+}
+[data-station=city] .vinyl > span::after { filter: hue-rotate(-42deg); }
+.artist-identity small { color: var(--secondary); font-size: 12px; }
+.receiver, .dial, .queue-item { transition: background-color .55s, border-color .55s; }
+@media (prefers-reduced-motion: no-preference) {
+  .record-scroll { animation: tune-sleeves .6s ease-out; }
+  .dial canvas { animation: receive .45s ease-out; }
+  @keyframes tune-sleeves { from { opacity: .12; translate: 0 12px; } }
+  @keyframes receive { 0%,25% { opacity: .4; } 12%,100% { opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .radio-scene[data-station]::before, .fm-scale i, .receiver, .dial, .queue-item { transition: none; }
+}
+@media (max-width: 380px) {
+  .presets button { letter-spacing: -.025em; font-size: clamp(8px, 2.45vw, 9px); }
+  .tuner > button { width: 26px; }
+  .dial-base { font-size: 9px; }
+  .dial-base b { font-size: 9px; }
+}
+
+.intro[data-station=classical] .ticks::after { left: 45%; }
+.radio-scene[data-station=classical] {
+  --led: #f7c57c; --red: #8a5018; --selected: #faecd7; --shell: #fffaf1;
+  --color-accent: #b67429; --dial-color: #92511b; --button: #d89445;
+}
+.night[data-station=classical] {
+  --shell: #28241f; --ink: #fff7ea; --secondary: #d6c8b5; --red: #f4c382;
+  --key: #463a2c; --selected: #4b3724; --hairline: #524738; --rim: #625141;
+  --color-accent: #e7af62;
+}
+.radio-scene[data-station=classical]::before { opacity: 1; background: radial-gradient(ellipse at 40% 34%, #fff9e8, #dbc9b1); }
+.night[data-station=classical]::before { background: radial-gradient(ellipse at 40% 34%, #433121, #201d18 54%, #100f0e); }
+.radio-scene[data-station=rnb] {
+  --led: #84e7cf; --red: #12685f; --selected: #dbf2eb; --shell: #f9fffb;
+  --color-accent: #248877; --dial-color: #126258; --button: #34af96;
+}
+.night[data-station=rnb] {
+  --shell: #1d292b; --ink: #f1fcf9; --secondary: #bfd3d0; --red: #84e7cf;
+  --key: #324647; --selected: #244843; --hairline: #364d4d; --rim: #42605f;
+  --color-accent: #59c3ae;
+}
+.radio-scene[data-station=rnb]::before { opacity: 1; background: radial-gradient(ellipse at 40% 34%, #f3f8ec, #bcd8d7); }
+.night[data-station=rnb]::before { background: radial-gradient(ellipse at 40% 34%, #1b4142, #152028 55%, #0d1018); }
+:is([data-station=classical],[data-station=rnb]) .screen-container { background: #100f10; box-shadow: inset 0 0 40px #0005; }
+:is([data-station=classical],[data-station=rnb]) .screen-glow { background: radial-gradient(circle, color-mix(in srgb, var(--led) 10%, transparent), transparent 70%); }
+:is([data-station=classical],[data-station=rnb]) .dial-settings .lit { color: var(--led); }
+:is([data-station=classical],[data-station=rnb]) .archive-entry { background: linear-gradient(105deg, var(--dial-color), color-mix(in srgb, var(--dial-color) 78%, var(--button))); }
+:is([data-station=classical],[data-station=rnb]) .play-key {
+  background: linear-gradient(var(--button), var(--dial-color)); border-color: var(--dial-color);
+  box-shadow: inset 0 1px 1px #fff6, 0 2px 0 var(--dial-color), 0 5px 10px #0003;
+}
+[data-station=classical] .vinyl > span::after { filter: hue-rotate(52deg); }
+[data-station=rnb] .vinyl > span::after { filter: hue-rotate(165deg); }

@@ -10,12 +10,14 @@ export interface Track {
   archiveTitle?: RecordTitle;
   cover: string;
   previewUrl: string;
-  neteaseSongId: number;
+  neteaseSongId?: number;
+  neteaseVersion?: string;
   storeUrl: string;
 }
 
 export interface ArtistProfile {
   name: string;
+  alias?: string;
   bio: string;
   bioCn: string;
   records: RecordTitle[];

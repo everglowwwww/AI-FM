@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ArrowUpRight, Pause, Play, X } from 'lucide-react';
-import { TRACKS } from '../data/musicLibrary';
+import type { Track } from '../types/music';
 import { RECORDS, type RecordTitle } from '../data/records';
 import type { ArtistProfile } from '../types/music';
 import type { PlaybackStatus } from '../lib/useRadioPlayer';
@@ -8,6 +8,7 @@ import { formatTime } from '../utils/time';
 
 type Props = {
   artist: ArtistProfile;
+  tracks: Track[];
   cn: boolean;
   index: number;
   status: PlaybackStatus;
@@ -17,9 +18,9 @@ type Props = {
   onClose: () => void;
 };
 
-export function ArtistPanel({ artist, cn, index, status, elapsed, onTrack, onRecord, onClose }: Props) {
+export function ArtistPanel({ artist, tracks, cn, index, status, elapsed, onTrack, onRecord, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const songs = TRACKS.map((track, i) => ({ track, i })).filter(({ track }) => track.artist === artist.name);
+  const songs = tracks.map((track, i) => ({ track, i })).filter(({ track }) => track.artist === artist.name);
   const primary = songs.find(song => song.i === index) ?? songs[0];
   useEffect(() => {
     const el = dialog.current!;
@@ -39,7 +40,9 @@ export function ArtistPanel({ artist, cn, index, status, elapsed, onTrack, onRec
           <div className="artist-art" aria-hidden>
             <img src={primary.track.cover} alt="" referrerPolicy="no-referrer" />
           </div>
-          <h2 id="artist-name">{artist.name}</h2>
+          <div><h2 id="artist-name">{artist.name}</h2>
+            {artist.alias && <small>{artist.alias}</small>}
+          </div>
         </div>
         <p>{cn ? artist.bioCn : artist.bio}</p>
         <section>

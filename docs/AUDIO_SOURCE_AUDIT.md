@@ -1,6 +1,18 @@
 # 国内音源核对
 
-## 2026-12-18 当前纯音频演示版
+## FM 96.9 古典乐与 FM 101.1 华语 R&B
+
+8 首古典乐取自美国区 iTunes 目录，12 首华语 R&B 取自台湾区。曲目和链接见 `src/data/selections.ts`，唱片图、商店页及古典录音阵容见 `src/data/additionalRecords.ts`。20 首均已在本地构建的浏览器页面逐首点击，播放进度推进，时长约 30 秒。未验证其他地区网络或会员权限。
+
+网易云目录仅为 7 首曲名、艺人、专辑和时长相符的华语曲目添加外链。其余录音保留 iTunes 入口。收藏沿用已有网易云数字 ID，未匹配网易云的录音使用带前缀的 iTunes 曲目 ID。
+
+## FM 92.7 City Pop
+
+新增 12 首日本区 iTunes 官方试听。曲名、艺人、商店链接、音频地址及网易云目录 ID 见 `src/data/cityPop.ts`，唱片封面与版本链接见 `src/data/cityRecords.ts`。网易云入口只用于外跳。《Sync Of Summer》的网易云条目为 JOY 2 版本，已在界面标注。其余歌曲也可能有版本和地区差异。
+
+山下达郎的四首歌曲均按日本区艺人 ID 74493141 核对。唱片资料参考华纳的 [Sync Of Summer](https://wmg.jp/tatsuro/news/88694)、[SOFTLY 与 Ray Of Hope](https://wmg.jp/tatsuro/news/87505) 及 [Christmas Eve 纪念版](https://wmg.jp/tatsuro/discography/11112)。部分年份采用原版发行时间，见 [Pocket Park](https://www.ponycanyon.co.jp/music/PCCA000050307)、[Cologne](https://www.jvcmusic.co.jp/-/Profile/A000886.html) 和 [Variety](https://music.apple.com/us/song/1591437487)。
+
+## 2026-12-18 FM 88.5 Jazz Hip-Hop
 
 - 保留 11 首歌名、艺人和曲序。站内仅播放 iTunes 美区目录返回的官方试听音频。每首的 previewUrl 和商店链接见 src/data/musicLibrary.ts。外部链接可能变更。Mass Appeal 的目录版本标为 cleaned。
 - 在本机浏览器逐首点播，11 首均有播放事件和进度推进，媒体时长约 30 秒，包括 Respiration。试听结束后停止。已检查暂停、拖动进度、调节音量、跨页继续播放、桌面和手机布局。未逐首听完或验证中国大陆直连网络。

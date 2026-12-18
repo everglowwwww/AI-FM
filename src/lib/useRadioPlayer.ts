@@ -10,26 +10,60 @@ export function useRadioPlayer(selectedTrack: Track) {
   const [currentDuration, setCurrentDuration] = useState(0);
   const [volume, setVolume] = useState(0.7);
 
-  useEffect(() => () => {
+  const fading = useRef<(() => void) | null>(null);
+  const release = (node: HTMLAudioElement | null) => {
+    if (!node) return;
+    node.pause();
+    node.removeAttribute('src');
+    node.load();
+  };
+  const clear = () => {
+    fading.current?.();
     const previous = audio.current;
     audio.current = null;
-    previous?.pause();
+    release(previous);
+    setStatus('paused');
+    setCurrentTime(0);
+    setCurrentDuration(0);
+  };
+
+  useEffect(() => () => {
+    fading.current?.();
+    const previous = audio.current;
+    audio.current = null;
+    release(previous);
   }, []);
 
   // Start in the click handler, including the first tap on mobile. Page navigation
   // never changes the audio node. A stale track cannot update the new track's UI.
-  const play = (track: Track) => {
+  const play = (track: Track, tuning = false) => {
+    fading.current?.();
     let node = audio.current;
     if (!node || node.src !== track.previewUrl || node.error || status === 'failed') {
       const previous = node;
       const clip = new Audio();
       audio.current = node = clip;
-      previous?.pause();
-      previous?.removeAttribute('src');
-      previous?.load();
+      // Start the new clip during the gesture, with a short handover between stations.
+      if (tuning && previous && !previous.paused && previous.readyState >= 2) {
+        const start = performance.now();
+        const oldVolume = previous.volume;
+        const finish = () => {
+          window.clearInterval(timer);
+          release(previous);
+          clip.volume = volume;
+          fading.current = null;
+        };
+        const timer = window.setInterval(() => {
+          const mix = Math.min(1, (performance.now() - start) / 230);
+          previous.volume = oldVolume * (1 - mix);
+          clip.volume = volume * mix;
+          if (mix === 1) finish();
+        }, 16);
+        fading.current = finish;
+      } else release(previous);
       setCurrentTime(0);
       setCurrentDuration(0);
-      clip.volume = volume;
+      clip.volume = fading.current ? 0 : volume;
       const listen = (type: string, handler: () => void) => {
         clip.addEventListener(type, () => {
           if (audio.current === clip) handler();
@@ -71,7 +105,10 @@ export function useRadioPlayer(selectedTrack: Track) {
     return () => window.clearTimeout(timer);
   }, [status, selectedTrack]);
 
-  const pause = () => audio.current?.pause();
+  const pause = () => {
+    fading.current?.();
+    audio.current?.pause();
+  };
   const seek = (seconds: number) => {
     if (!audio.current || !currentDuration) return;
     const time = Math.max(0, Math.min(seconds, currentDuration));
@@ -79,9 +116,10 @@ export function useRadioPlayer(selectedTrack: Track) {
     setCurrentTime(time);
   };
   const adjustVolume = (value: number) => {
+    fading.current?.();
     setVolume(value);
     if (audio.current) audio.current.volume = value;
   };
 
-  return { status, currentTime, currentDuration, volume, play, pause, seek, adjustVolume };
+  return { status, currentTime, currentDuration, volume, play, clear, pause, seek, adjustVolume };
 }
