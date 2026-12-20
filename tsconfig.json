@@ -25,6 +25,7 @@
   },
   "include": [
     "src",
+    "showcase",
     "vite.config.ts"
   ],
   "exclude": [

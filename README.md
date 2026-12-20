@@ -1,5 +1,7 @@
 # Chill FM
 
+[Showcase 展示主页](https://everglowwwww.github.io/AI-FM/showcase/) · [进入电台](https://everglowwwww.github.io/AI-FM/) · [展示页说明](docs/PORTFOLIO.md)
+
 [FM 88.5 Jazz Hip-Hop](https://everglowwwww.github.io/AI-FM/) · [FM 92.7 City Pop](https://everglowwwww.github.io/AI-FM/?station=city) · [FM 96.9 古典乐](https://everglowwwww.github.io/AI-FM/?station=classical) · [FM 101.1 华语 R&B](https://everglowwwww.github.io/AI-FM/?station=rnb)
 
 一台四频道复古收音机。点击收音机进入，试听 43 首作品、用爱心收藏曲目、打开音乐人故事或翻阅 3D 唱片。所有功能均可静态托管，无需 AI 服务、密钥或账户。
@@ -12,7 +14,7 @@ npm run build
 npm run dev
 ```
 
-打开 http://localhost:3000。首次运行和修改 3D workspace 后先构建，生成主应用使用的专辑页。
+电台在 http://localhost:3000/ ，展示主页在 http://localhost:3000/showcase/ 。首次运行和修改 3D workspace 后先构建，生成主应用使用的专辑页。
 
 ## 调频
 
@@ -42,7 +44,7 @@ npm run build
 git diff --check
 ```
 
-两套 Vite 构建均使用相对路径。发布时将 dist 内容与空的 .nojekyll 文件放入 gh-pages 分支根目录。GitHub Pages 从该分支根目录读取，main 的源代码变更不会自动发布。
+构建产物包含电台、展示主页和 3D 唱片馆，均使用相对路径。发布时将 `dist/` 内容与空的 `.nojekyll` 文件放入 `gh-pages` 分支根目录。GitHub Pages 从该分支根目录读取，`main` 的源代码变更不会自动发布。
 
 - [演示范围](docs/PRODUCT_BRIEF.md)
 - [音源核对和实测](docs/AUDIO_SOURCE_AUDIT.md)
