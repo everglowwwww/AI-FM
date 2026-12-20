@@ -4,7 +4,24 @@
 
 [FM 88.5 Jazz Hip-Hop](https://everglowwwww.github.io/AI-FM/) · [FM 92.7 City Pop](https://everglowwwww.github.io/AI-FM/?station=city) · [FM 96.9 古典乐](https://everglowwwww.github.io/AI-FM/?station=classical) · [FM 101.1 华语 R&B](https://everglowwwww.github.io/AI-FM/?station=rnb)
 
-一台四频道复古收音机。点击收音机进入，试听 43 首作品、用爱心收藏曲目、打开音乐人故事或翻阅 3D 唱片。所有功能均可静态托管，无需 AI 服务、密钥或账户。
+Chill FM 是一台四频道复古网络电台。你可以从一首歌出发，翻开它所在的唱片，读一段音乐人的故事，再带着另一首歌回到电台。这里收录了 43 首作品、47 张唱片和 26 份音乐人档案。每首作品可试听约 30 秒。
+
+## 项目来源与个人贡献
+
+我从 [ryanyeong 的 MyChill](https://github.com/ryanyeong/MyChill) Fork 了这个项目，在原有代码和视觉设计上做了二次设计与开发。感谢原作者 ryanyeong。点击红色收音机开机、看点阵时钟、滚动封面和翻阅 3D 唱片堆，这些体验在[原版代码](https://github.com/ryanyeong/MyChill/tree/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18)中就已存在。我也保留了原有的 11 首 Jazz Hip-Hop 选曲和曲序。
+
+我想让听众能顺着一首喜欢的歌，找到下一张想听的唱片。以 Nujabes 为例，试听《Feather》时可以点开音乐人档案，找到《Luv(sic) Hexalogy》，从内页选《Luv(sic) pt2》回到电台试听，再把它加入收藏。
+
+| 部分 | 原作基础 | 我在这一版的设计与实现 |
+| --- | --- | --- |
+| 电台与选曲 | 复古机身、点阵屏、爵士嘻哈歌单 | 重新排布开场与播放台，加入 [FM 调频刻度](src/components/Tuner.tsx)，策划 City Pop、古典乐和华语 R&B 三个新频道。换台后各自保留选曲和唱片位置。 |
+| 试听与收藏 | YouTube 播放、AI 问答 | 改用 [iTunes 音频试听](src/lib/useRadioPlayer.ts)，为部分歌曲匹配网易云入口，加入跨频道本机收藏。移除 AI 问答及服务端依赖，浏览器可直接运行。 |
+| 唱片与档案 | 音乐人资料、3D 堆叠与展开动效 | 重新设计[唱片内页](3d-album-stack/src/App.tsx)和[音乐人档案](src/components/ArtistPanel.tsx)，补充选曲手记。滚动停稳时选中居中的唱片，阅读时保留当前试听进度。 |
+| 作品展示 | 本版新增 | 制作[独立展示主页](showcase/)、宣传片和带中文字幕的操作实录。访客可先试调频道，再进入对应电台。 |
+
+[查看从原版到展示主页首版的代码差异](https://github.com/everglowwwww/AI-FM/compare/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18...2564ccdb031a639c5e020c51124d1796f5d2b43b) · [展示素材与实录说明](docs/PORTFOLIO.md)
+
+歌曲、录音、唱片封面和音乐人图片由各自的创作者提供或发布，不计入我的原创作品。试听版本与平台链接的核对过程见[音源记录](docs/AUDIO_SOURCE_AUDIT.md)。
 
 ## 本地运行
 
