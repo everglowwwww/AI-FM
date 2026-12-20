@@ -2,26 +2,28 @@
 
 [Showcase 展示主页](https://everglowwwww.github.io/AI-FM/showcase/) · [进入电台](https://everglowwwww.github.io/AI-FM/) · [展示页说明](docs/PORTFOLIO.md)
 
+Chill FM 是一台四频道复古网络电台。转动调频指针选一首歌，翻开唱片读手记，再从音乐人档案里找下一首。站内收录 43 首作品、47 张唱片和 26 份音乐人档案，每首可试听约 30 秒。
+
+**项目来源**　本项目 Fork 自 [ryanyeong / MyChill](https://github.com/ryanyeong/MyChill)。我在原作的代码和视觉设计上，重新设计了选歌、试听和阅读唱片的流程。
+
+[![Chill FM 概念封面，红色收音机与 Nujabes 的《Modal Soul》](showcase/media/01-radio.webp)](https://everglowwwww.github.io/AI-FM/showcase/)
+
 [FM 88.5 Jazz Hip-Hop](https://everglowwwww.github.io/AI-FM/) · [FM 92.7 City Pop](https://everglowwwww.github.io/AI-FM/?station=city) · [FM 96.9 古典乐](https://everglowwwww.github.io/AI-FM/?station=classical) · [FM 101.1 华语 R&B](https://everglowwwww.github.io/AI-FM/?station=rnb)
 
-Chill FM 是一台四频道复古网络电台。你可以从一首歌出发，翻开它所在的唱片，读一段音乐人的故事，再带着另一首歌回到电台。这里收录了 43 首作品、47 张唱片和 26 份音乐人档案。每首作品可试听约 30 秒。
+## 从 MyChill 到这一版
 
-## 项目来源与个人贡献
+**沿用原作**　红色收音机开场、点阵时钟、封面滚动、音乐人资料和 3D 唱片堆都来自 [MyChill 的原版实现](https://github.com/ryanyeong/MyChill/tree/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18)。FM 88.5 也保留了原作者挑选的 11 首 Jazz Hip-Hop 曲目和顺序。
 
-我从 [ryanyeong 的 MyChill](https://github.com/ryanyeong/MyChill) Fork 了这个项目，在原有代码和视觉设计上做了二次设计与开发。感谢原作者 ryanyeong。点击红色收音机开机、看点阵时钟、滚动封面和翻阅 3D 唱片堆，这些体验在[原版代码](https://github.com/ryanyeong/MyChill/tree/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18)中就已存在。我也保留了原有的 11 首 Jazz Hip-Hop 选曲和曲序。
+**我的设计与开发**　我想让听众听到喜欢的片段时，能顺着这首歌继续探索。比如，试听《Feather》时点开 Nujabes 的档案，翻到《Luv(sic) Hexalogy》，再从内页点《Luv(sic) pt2》回到电台试听、收藏。
 
-我想让听众能顺着一首喜欢的歌，找到下一张想听的唱片。以 Nujabes 为例，试听《Feather》时可以点开音乐人档案，找到《Luv(sic) Hexalogy》，从内页选《Luv(sic) pt2》回到电台试听，再把它加入收藏。
+- **选台**　我策划了 City Pop、古典乐和华语 R&B 三个新频道，重新排布播放台，加入可拖动的 [FM 刻度](src/components/Tuner.tsx)。切回某个频道时，仍能找到上次选中的歌和唱片。
+- **试听与收藏**　我将 YouTube 播放换成 [iTunes 音频试听](src/lib/useRadioPlayer.ts)，为部分曲目补上网易云音乐入口，四台共用一份本机收藏。我也移除了 AI 问答和后端服务，让整个项目可以在 GitHub Pages 上运行。
+- **翻唱片**　我重做了[音乐人档案](src/components/ArtistPanel.tsx)和[唱片内页](3d-album-stack/src/App.tsx)，补充了选曲手记。为解决封面已经滚到下一张、选中项仍停在上一张的问题，我调整了[滚动停止时的选中逻辑](src/lib/recordSnap.ts)。
+- **展示与实录**　我为这一版制作了[独立展示主页](https://everglowwwww.github.io/AI-FM/showcase/)、20 秒宣传片和 43 秒操作实录。上方首图是根据产品视觉用 AI 辅助生成的概念图。实际界面可查看[电台截图](showcase/media/02-feather.webp)和[唱片内页截图](showcase/media/06-liner-notes.webp)。
 
-| 部分 | 原作基础 | 我在这一版的设计与实现 |
-| --- | --- | --- |
-| 电台与选曲 | 复古机身、点阵屏、爵士嘻哈歌单 | 重新排布开场与播放台，加入 [FM 调频刻度](src/components/Tuner.tsx)，策划 City Pop、古典乐和华语 R&B 三个新频道。换台后各自保留选曲和唱片位置。 |
-| 试听与收藏 | YouTube 播放、AI 问答 | 改用 [iTunes 音频试听](src/lib/useRadioPlayer.ts)，为部分歌曲匹配网易云入口，加入跨频道本机收藏。移除 AI 问答及服务端依赖，浏览器可直接运行。 |
-| 唱片与档案 | 音乐人资料、3D 堆叠与展开动效 | 重新设计[唱片内页](3d-album-stack/src/App.tsx)和[音乐人档案](src/components/ArtistPanel.tsx)，补充选曲手记。滚动停稳时选中居中的唱片，阅读时保留当前试听进度。 |
-| 作品展示 | 本版新增 | 制作[独立展示主页](showcase/)、宣传片和带中文字幕的操作实录。访客可先试调频道，再进入对应电台。 |
+歌曲、录音、专辑原封面和音乐人照片均为第三方作品。感谢 ryanyeong 提供项目基础，也感谢参与这些音乐作品的创作者。
 
-[查看从原版到展示主页首版的代码差异](https://github.com/everglowwwww/AI-FM/compare/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18...2564ccdb031a639c5e020c51124d1796f5d2b43b) · [展示素材与实录说明](docs/PORTFOLIO.md)
-
-歌曲、录音、唱片封面和音乐人图片由各自的创作者提供或发布，不计入我的原创作品。试听版本与平台链接的核对过程见[音源记录](docs/AUDIO_SOURCE_AUDIT.md)。
+[对照原版与本版代码](https://github.com/everglowwwww/AI-FM/compare/0d9c2ea8fb426d6afc494cf9932b8e68f7623f18...2564ccdb031a639c5e020c51124d1796f5d2b43b) · [试听来源与版本核对](docs/AUDIO_SOURCE_AUDIT.md) · [展示素材说明](docs/PORTFOLIO.md)
 
 ## 本地运行
 
